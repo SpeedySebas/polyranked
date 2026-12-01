@@ -10688,6 +10688,22 @@
       "track": "Summer 7",
       "trackId": "e4bcaca3a583bb0eb62a700a69d14e89c852f0c5bf740fca76e0519ebdfc9ab1",
       "game_version": "0.6.2"
+    },
+    "7809a5c9d2490208588136ef28e9cd7fc5ec8e2160cbdd921b71c4d7ae8a7395": {
+      "userId": "7809a5c9d2490208588136ef28e9cd7fc5ec8e2160cbdd921b71c4d7ae8a7395",
+      "nickname": "Monstrosity [TAS]",
+      "recording_id": 80352427,
+      "uploaded_at": "2026-12-01T18:22:48.000Z",
+      "original_userId": "03ed188ff27ff9e1970a7736ebb1c4eb804e2a882ca291392f7f8c040c740337",
+      "original_recording_id": 36082490,
+      "original_uploaded_at": "2026-07-18T00:36:31.000Z",
+      "matched_through_frame": 12979,
+      "frames": 22337,
+      "original_frames": 25958,
+      "rule_version": 1,
+      "track": "Desert 1",
+      "trackId": "c20b4ee3cd517ca6cae7e43f047548757287fbd08ba81b97892a3ef520159a34",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
