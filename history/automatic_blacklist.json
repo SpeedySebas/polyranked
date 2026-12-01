@@ -10720,6 +10720,22 @@
       "track": "Winter 5",
       "trackId": "2fe4bd46b0075cc25fc770ce50adbb68447cf493c999635bb272d231811dd264",
       "game_version": "0.6.2"
+    },
+    "ce5d8d460a71e3a775366ff1cf97f4ec731afcf5d5ab6ec1aa4e41ef3599f0e9": {
+      "userId": "ce5d8d460a71e3a775366ff1cf97f4ec731afcf5d5ab6ec1aa4e41ef3599f0e9",
+      "nickname": "Anonymous",
+      "recording_id": 80390393,
+      "uploaded_at": "2026-12-01T20:04:54.000Z",
+      "original_userId": "2292e26ca9968c4e761da8667de1f2d2475fcfe83e44cb314770fd234d95f8bf",
+      "original_recording_id": 74338648,
+      "original_uploaded_at": "2026-11-14T23:01:43.000Z",
+      "matched_through_frame": 8481,
+      "frames": 16959,
+      "original_frames": 16961,
+      "rule_version": 1,
+      "track": "Winter 1",
+      "trackId": "7239b17057127936907a805b0caa5d8c6f6c97eca9bdabf1a5312dce479629b7",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
