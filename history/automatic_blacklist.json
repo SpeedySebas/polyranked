@@ -10736,6 +10736,22 @@
       "track": "Winter 1",
       "trackId": "7239b17057127936907a805b0caa5d8c6f6c97eca9bdabf1a5312dce479629b7",
       "game_version": "0.6.2"
+    },
+    "e6b752e90eeda4ec5392223100ec8219f179df5793a3391166e0fa3ac587ae2f": {
+      "userId": "e6b752e90eeda4ec5392223100ec8219f179df5793a3391166e0fa3ac587ae2f",
+      "nickname": "Anonymous",
+      "recording_id": 80427624,
+      "uploaded_at": "2026-12-01T22:52:00.000Z",
+      "original_userId": "62e199602161765222e91b23db71fc2389e697746a0474a34f519857e2451635",
+      "original_recording_id": 24854614,
+      "original_uploaded_at": "2026-06-02T17:52:53.000Z",
+      "matched_through_frame": 10151,
+      "frames": 20283,
+      "original_frames": 20301,
+      "rule_version": 1,
+      "track": "Summer 3",
+      "trackId": "148826aa16ffaa23dbc453b32cff05e025ddbce1773fc7733cc13d218926515a",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
