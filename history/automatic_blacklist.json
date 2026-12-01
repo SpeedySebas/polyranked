@@ -10704,6 +10704,22 @@
       "track": "Desert 1",
       "trackId": "c20b4ee3cd517ca6cae7e43f047548757287fbd08ba81b97892a3ef520159a34",
       "game_version": "0.6.2"
+    },
+    "29353f381e0c895671502e00f81ebc39bd65e4a42b2086c9dc90563f44e7441d": {
+      "userId": "29353f381e0c895671502e00f81ebc39bd65e4a42b2086c9dc90563f44e7441d",
+      "nickname": "Anonymous",
+      "recording_id": 80364983,
+      "uploaded_at": "2026-12-01T18:54:53.000Z",
+      "original_userId": "c8873ca6a05717d0b8386dae318da578dd7e881f41359f4c0b02e28bb675efa8",
+      "original_recording_id": 69168917,
+      "original_uploaded_at": "2026-11-03T16:57:58.000Z",
+      "matched_through_frame": 9162,
+      "frames": 18311,
+      "original_frames": 18323,
+      "rule_version": 1,
+      "track": "Winter 5",
+      "trackId": "2fe4bd46b0075cc25fc770ce50adbb68447cf493c999635bb272d231811dd264",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
