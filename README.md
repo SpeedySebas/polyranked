@@ -16,6 +16,8 @@ Scheduled builds carry forward the current released snapshot alongside the prepa
 
 All tracks and pages must be present, the ranking tests must pass, and the generated page must contain a complete fresh dataset before deployment. A failed run leaves the previous successful deployment online. API requests are limited to four concurrent requests and eight requests per second, with the engine's existing retry/backoff behavior. Public leaderboard reads do not require a PolyTrack account token.
 
+When the upstream API repeats identical records across a page boundary, the fetcher removes the overlap and requests the remaining entries. Refill requests are bounded; incomplete results and conflicting duplicate accounts still stop publication.
+
 After a successful deployment, the workflow commits one small ranking snapshot per UTC day in `history/`. This provides ranking history and ongoing repository activity for GitHub's 60-day scheduled-workflow inactivity rule. The workflow uses its automatically supplied `GITHUB_TOKEN`, which GitHub rotates per job; it does not depend on the setup token.
 
 ## Update the site

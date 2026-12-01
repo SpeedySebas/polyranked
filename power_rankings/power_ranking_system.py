@@ -1314,8 +1314,13 @@ async def fetch_leaderboard_page(
     total_participants = 0
     page_size = 500
 
-    for skip in range(0, amount, page_size):
-        chunk_amount = min(page_size, amount - skip)
+    skip = 0
+    # The API can repeat a page boundary record. Allow bounded refill requests
+    # so the publisher still receives the requested number of unique entries.
+    for _ in range((amount + page_size - 1) // page_size + 2):
+        chunk_amount = min(page_size, amount - len(all_entries))
+        if chunk_amount <= 0:
+            break
         params = {
             "version": API_VERSION,
             "trackId": track_id,
@@ -1360,7 +1365,17 @@ async def fetch_leaderboard_page(
                 sem.release()
 
         if chunk_entries:
-            all_entries.extend(chunk_entries)
+            skip += len(chunk_entries)
+            overlap = 0
+            for size in range(min(len(all_entries), len(chunk_entries)), 0, -1):
+                if all_entries[-size:] == chunk_entries[:size]:
+                    overlap = size
+                    break
+            # Remove only identical suffix/prefix overlaps. Changed records or
+            # duplicates within a page must still fail publication validation.
+            all_entries.extend(chunk_entries[overlap:])
+            if overlap == len(chunk_entries):
+                break
             if len(chunk_entries) < chunk_amount:
                 break
         else:
