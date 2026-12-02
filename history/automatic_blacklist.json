@@ -10832,6 +10832,22 @@
       "track": "Summer 1",
       "trackId": "5803f9e963625804e3de3246d043dc7dde847aa32e991f7f7326b0453f1fa038",
       "game_version": "0.6.2"
+    },
+    "8e409451ebae3988bb8df6baa511d5f194bdf04e13af3cc087eec5cc9a703dd2": {
+      "userId": "8e409451ebae3988bb8df6baa511d5f194bdf04e13af3cc087eec5cc9a703dd2",
+      "nickname": "MrTwister",
+      "recording_id": 80808836,
+      "uploaded_at": "2026-12-02T20:17:09.000Z",
+      "original_userId": "f630d2d467a0e909268eb43be6935a213ece2780cfe6e63bcb2badd4eb6a624f",
+      "original_recording_id": 36051789,
+      "original_uploaded_at": "2026-07-17T17:26:23.000Z",
+      "matched_through_frame": 13444,
+      "frames": 26887,
+      "original_frames": 26880,
+      "rule_version": 1,
+      "track": "Winter 2",
+      "trackId": "99864b635d1891d22e17eb9267527a07a92c49c0f02893729fa2ded90e3ca0f9",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
