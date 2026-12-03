@@ -10912,6 +10912,22 @@
       "track": "Desert 4",
       "trackId": "4697ea67b18c3f49b30a3d8884602115536650bc5435c88e3732e64d21a72d33",
       "game_version": "0.6.2"
+    },
+    "505b2513ff2cadbe61c53c7db6e8db9f7130cee60cc4c8d1e32dd27d0835c661": {
+      "userId": "505b2513ff2cadbe61c53c7db6e8db9f7130cee60cc4c8d1e32dd27d0835c661",
+      "nickname": "KARG4",
+      "recording_id": 81017041,
+      "uploaded_at": "2026-12-03T11:48:07.000Z",
+      "original_userId": "645dae10402a92900b304db46440388833558a89a36647c864c872af60d8d518",
+      "original_recording_id": 67621784,
+      "original_uploaded_at": "2026-10-30T04:40:19.000Z",
+      "matched_through_frame": 14514,
+      "frames": 29010,
+      "original_frames": 29027,
+      "rule_version": 1,
+      "track": "Desert 5",
+      "trackId": "e5d084e06db4ab71196fea44efeceb23c8561266a78669c324a38f92581fe2db",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
