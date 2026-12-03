@@ -10944,6 +10944,22 @@
       "track": "Desert 5",
       "trackId": "e5d084e06db4ab71196fea44efeceb23c8561266a78669c324a38f92581fe2db",
       "game_version": "0.6.2"
+    },
+    "fc792b0d55e1bb915f6b49ea181dc2a3bd412168e8b9491aa909d333fc970f7a": {
+      "userId": "fc792b0d55e1bb915f6b49ea181dc2a3bd412168e8b9491aa909d333fc970f7a",
+      "nickname": "AYRTON SENNA",
+      "recording_id": 81161854,
+      "uploaded_at": "2026-12-03T17:10:33.000Z",
+      "original_userId": "4b0842ea9cc9fa7db6882774c65795582f11b44c02b5d7038808ff558634a706",
+      "original_recording_id": 80674152,
+      "original_uploaded_at": "2026-12-02T14:40:50.000Z",
+      "matched_through_frame": 11011,
+      "frames": 21998,
+      "original_frames": 22022,
+      "rule_version": 1,
+      "track": "Summer 1",
+      "trackId": "5803f9e963625804e3de3246d043dc7dde847aa32e991f7f7326b0453f1fa038",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
