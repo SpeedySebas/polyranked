@@ -11056,6 +11056,22 @@
       "track": "Summer 3",
       "trackId": "148826aa16ffaa23dbc453b32cff05e025ddbce1773fc7733cc13d218926515a",
       "game_version": "0.6.2"
+    },
+    "ad4b4c6e947021759166d5844c2c471cd1eb8edd7fd3709f08b7541e6cc85d7f": {
+      "userId": "ad4b4c6e947021759166d5844c2c471cd1eb8edd7fd3709f08b7541e6cc85d7f",
+      "nickname": "[TAS] Local Cabbage Guy",
+      "recording_id": 81680047,
+      "uploaded_at": "2026-12-04T21:38:09.000Z",
+      "original_userId": "03ed188ff27ff9e1970a7736ebb1c4eb804e2a882ca291392f7f8c040c740337",
+      "original_recording_id": 81676838,
+      "original_uploaded_at": "2026-12-04T21:23:00.000Z",
+      "matched_through_frame": 18566,
+      "frames": 37132,
+      "original_frames": 36879,
+      "rule_version": 1,
+      "track": "Summer 6",
+      "trackId": "c117823cf6788e3247b9ee63a0c091c07352bbe352c650a7790dc6718148c2fa",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
