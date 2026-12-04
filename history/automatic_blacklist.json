@@ -10960,6 +10960,22 @@
       "track": "Summer 1",
       "trackId": "5803f9e963625804e3de3246d043dc7dde847aa32e991f7f7326b0453f1fa038",
       "game_version": "0.6.2"
+    },
+    "ade9b4e51b8c7a6e5df5a3e7c8aee1fdffb9f00d1404146a191a12d1dc1005a0": {
+      "userId": "ade9b4e51b8c7a6e5df5a3e7c8aee1fdffb9f00d1404146a191a12d1dc1005a0",
+      "nickname": "Claudette",
+      "recording_id": 81290143,
+      "uploaded_at": "2026-12-04T00:52:10.000Z",
+      "original_userId": "6368f9b4eecd42938f7082ff29458b36b401797d9c3096f784fe59ec4f0e8261",
+      "original_recording_id": 65274747,
+      "original_uploaded_at": "2026-10-23T19:51:04.000Z",
+      "matched_through_frame": 16325,
+      "frames": 32617,
+      "original_frames": 32650,
+      "rule_version": 1,
+      "track": "Cogware",
+      "trackId": "9acd9aef650c4ccc41bb01f72ed44dfaa13f2e4404d2e3466f09cc1adcd9a9c0",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
