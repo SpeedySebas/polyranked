@@ -10992,6 +10992,38 @@
       "track": "Winter 3",
       "trackId": "a5341fe706097cff2a3812a3fc0d87399254557328351ae8e5c882700fc1a196",
       "game_version": "0.6.2"
+    },
+    "c47d31289d3adc1606409ee3c0a5776c138bb946d3193fb8e73b85a9c17f79a4": {
+      "userId": "c47d31289d3adc1606409ee3c0a5776c138bb946d3193fb8e73b85a9c17f79a4",
+      "nickname": "Asox",
+      "recording_id": 81438454,
+      "uploaded_at": "2026-12-04T11:24:03.000Z",
+      "original_userId": "2292e26ca9968c4e761da8667de1f2d2475fcfe83e44cb314770fd234d95f8bf",
+      "original_recording_id": 74338990,
+      "original_uploaded_at": "2026-11-14T23:04:12.000Z",
+      "matched_through_frame": 9079,
+      "frames": 18157,
+      "original_frames": 18150,
+      "rule_version": 1,
+      "track": "Winter 5",
+      "trackId": "2fe4bd46b0075cc25fc770ce50adbb68447cf493c999635bb272d231811dd264",
+      "game_version": "0.6.2"
+    },
+    "995930a6539d9bd5cd0866fc276cd77adefe1920d657bc14aa7d63a064b36c26": {
+      "userId": "995930a6539d9bd5cd0866fc276cd77adefe1920d657bc14aa7d63a064b36c26",
+      "nickname": "Ez #fr",
+      "recording_id": 81437455,
+      "uploaded_at": "2026-12-04T11:21:35.000Z",
+      "original_userId": "0641686a43714adbe76dc63874648c04952dd91557add4000ef776b5197abb70",
+      "original_recording_id": 59896013,
+      "original_uploaded_at": "2026-10-10T16:41:15.000Z",
+      "matched_through_frame": 14561,
+      "frames": 29112,
+      "original_frames": 29122,
+      "rule_version": 1,
+      "track": "Desert 5",
+      "trackId": "e5d084e06db4ab71196fea44efeceb23c8561266a78669c324a38f92581fe2db",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
