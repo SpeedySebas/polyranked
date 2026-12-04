@@ -11024,6 +11024,22 @@
       "track": "Desert 5",
       "trackId": "e5d084e06db4ab71196fea44efeceb23c8561266a78669c324a38f92581fe2db",
       "game_version": "0.6.2"
+    },
+    "01ace7cdfe11144f6a33bf66dc3b7e96ca71234077ece787b65e9f0000917741": {
+      "userId": "01ace7cdfe11144f6a33bf66dc3b7e96ca71234077ece787b65e9f0000917741",
+      "nickname": "VIVACOSTARICAA",
+      "recording_id": 81646692,
+      "uploaded_at": "2026-12-04T19:39:54.000Z",
+      "original_userId": "2292e26ca9968c4e761da8667de1f2d2475fcfe83e44cb314770fd234d95f8bf",
+      "original_recording_id": 74336172,
+      "original_uploaded_at": "2026-11-14T22:45:12.000Z",
+      "matched_through_frame": 10108,
+      "frames": 20216,
+      "original_frames": 20154,
+      "rule_version": 1,
+      "track": "Summer 3",
+      "trackId": "148826aa16ffaa23dbc453b32cff05e025ddbce1773fc7733cc13d218926515a",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
