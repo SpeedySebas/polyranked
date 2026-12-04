@@ -10976,6 +10976,22 @@
       "track": "Cogware",
       "trackId": "9acd9aef650c4ccc41bb01f72ed44dfaa13f2e4404d2e3466f09cc1adcd9a9c0",
       "game_version": "0.6.2"
+    },
+    "16e3881f20626e0486e2d8d6e8e25cb4849f8513efc2a9efe5bf60542f1dbfa3": {
+      "userId": "16e3881f20626e0486e2d8d6e8e25cb4849f8513efc2a9efe5bf60542f1dbfa3",
+      "nickname": "Anonymous",
+      "recording_id": 81348695,
+      "uploaded_at": "2026-12-04T07:43:42.000Z",
+      "original_userId": "c8873ca6a05717d0b8386dae318da578dd7e881f41359f4c0b02e28bb675efa8",
+      "original_recording_id": 68809273,
+      "original_uploaded_at": "2026-11-02T22:17:29.000Z",
+      "matched_through_frame": 17195,
+      "frames": 34383,
+      "original_frames": 34389,
+      "rule_version": 1,
+      "track": "Winter 3",
+      "trackId": "a5341fe706097cff2a3812a3fc0d87399254557328351ae8e5c882700fc1a196",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
