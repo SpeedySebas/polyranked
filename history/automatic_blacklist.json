@@ -11088,6 +11088,22 @@
       "track": "Summer 3",
       "trackId": "148826aa16ffaa23dbc453b32cff05e025ddbce1773fc7733cc13d218926515a",
       "game_version": "0.6.2"
+    },
+    "7e71e99d61c3e70c0e25a309400cf22510cc099807e8672b3ff19976d122295c": {
+      "userId": "7e71e99d61c3e70c0e25a309400cf22510cc099807e8672b3ff19976d122295c",
+      "nickname": "TAS [Alon_Berg]",
+      "recording_id": 81787776,
+      "uploaded_at": "2026-12-05T11:40:02.000Z",
+      "original_userId": "645dae10402a92900b304db46440388833558a89a36647c864c872af60d8d518",
+      "original_recording_id": 59372564,
+      "original_uploaded_at": "2026-10-09T10:22:09.000Z",
+      "matched_through_frame": 11062,
+      "frames": 22075,
+      "original_frames": 22123,
+      "rule_version": 1,
+      "track": "Summer 1",
+      "trackId": "5803f9e963625804e3de3246d043dc7dde847aa32e991f7f7326b0453f1fa038",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
