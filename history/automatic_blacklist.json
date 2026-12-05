@@ -11072,6 +11072,22 @@
       "track": "Summer 6",
       "trackId": "c117823cf6788e3247b9ee63a0c091c07352bbe352c650a7790dc6718148c2fa",
       "game_version": "0.6.2"
+    },
+    "c4727e20b6169d1a4eee7bb3b6cd09676688e5d586299f5ec430be4a651a45d4": {
+      "userId": "c4727e20b6169d1a4eee7bb3b6cd09676688e5d586299f5ec430be4a651a45d4",
+      "nickname": "zaar stinker :(",
+      "recording_id": 81764725,
+      "uploaded_at": "2026-12-05T09:29:27.000Z",
+      "original_userId": "4b0842ea9cc9fa7db6882774c65795582f11b44c02b5d7038808ff558634a706",
+      "original_recording_id": 81739133,
+      "original_uploaded_at": "2026-12-05T05:57:23.000Z",
+      "matched_through_frame": 10116,
+      "frames": 20213,
+      "original_frames": 20232,
+      "rule_version": 1,
+      "track": "Summer 3",
+      "trackId": "148826aa16ffaa23dbc453b32cff05e025ddbce1773fc7733cc13d218926515a",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
