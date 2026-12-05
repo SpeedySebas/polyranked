@@ -1,0 +1,112 @@
+{
+  "generated_at": "2026-12-05T00:01:31Z",
+  "release_at": "2026-12-05T00:00:00Z",
+  "snapshot": "snapshots/798642538ca8e93c92f6fd8c206d5e27c6ed694c3f482acb095fe85c32ebe367.json",
+  "source_commit": "320995ca9da9d5f17015bd8d9c78d0dbd4c4ecad",
+  "tracks": 87,
+  "entries": 87000,
+  "players": 40374,
+  "index_sha256": "5d455c2496a6ec915f8206126f1922c8c01c0fbd110a2b559a89fcc1d8aa88a5",
+  "top_20": [
+    {
+      "rank": 1,
+      "player": "Monstrosity",
+      "gsi": 3949.2
+    },
+    {
+      "rank": 2,
+      "player": "SpeedySebas",
+      "gsi": 3845.9
+    },
+    {
+      "rank": 3,
+      "player": "cheesebob (81)",
+      "gsi": 3544.4
+    },
+    {
+      "rank": 4,
+      "player": "youngfella",
+      "gsi": 3532.8
+    },
+    {
+      "rank": 5,
+      "player": "🇭🇰🦈 Wak3son🦈🇭🇰",
+      "gsi": 3520.6
+    },
+    {
+      "rank": 6,
+      "player": "ıllıllı 𝐊𝐢𝐤𝐢 ıllıllı",
+      "gsi": 3204.9
+    },
+    {
+      "rank": 7,
+      "player": "hwadz",
+      "gsi": 2682.5
+    },
+    {
+      "rank": 8,
+      "player": "LanceB_YT 🍃🌿",
+      "gsi": 2607.6
+    },
+    {
+      "rank": 9,
+      "player": "The Kroger",
+      "gsi": 2477.9
+    },
+    {
+      "rank": 10,
+      "player": "jimy",
+      "gsi": 2214.4
+    },
+    {
+      "rank": 11,
+      "player": "Schemzboi",
+      "gsi": 2174.7
+    },
+    {
+      "rank": 12,
+      "player": "M oo 21 5ki 3x!!",
+      "gsi": 2098.8
+    },
+    {
+      "rank": 13,
+      "player": "xtuov",
+      "gsi": 2061.3
+    },
+    {
+      "rank": 14,
+      "player": "OL",
+      "gsi": 1947.1
+    },
+    {
+      "rank": 15,
+      "player": "NeoRacer",
+      "gsi": 1930.0
+    },
+    {
+      "rank": 16,
+      "player": "tiro 😼",
+      "gsi": 1906.2
+    },
+    {
+      "rank": 17,
+      "player": "🐭GoodPlanet (1nd)😫",
+      "gsi": 1898.5
+    },
+    {
+      "rank": 18,
+      "player": "Tvirty",
+      "gsi": 1893.9
+    },
+    {
+      "rank": 19,
+      "player": "CSniper",
+      "gsi": 1883.0
+    },
+    {
+      "rank": 20,
+      "player": "Neki",
+      "gsi": 1881.4
+    }
+  ]
+}
