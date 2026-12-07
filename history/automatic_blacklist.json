@@ -11264,6 +11264,22 @@
       "track": "Summer 4",
       "trackId": "93c7363dfea7fb09ca1d23b72cad5df43a30841d41c8ff25fb544c85bb03c7ae",
       "game_version": "0.6.2"
+    },
+    "cbeddd02ba708bb18e44499952baeff652de8170625e4ccd23d461eaf498f421": {
+      "userId": "cbeddd02ba708bb18e44499952baeff652de8170625e4ccd23d461eaf498f421",
+      "nickname": "FunDestroyer=(",
+      "recording_id": 82330160,
+      "uploaded_at": "2026-12-07T16:05:02.000Z",
+      "original_userId": "8a20be6e1f16bf393882db438e6ebb8fc225457c9299a2b25dbb4f4a54789f99",
+      "original_recording_id": 26669921,
+      "original_uploaded_at": "2026-06-06T23:58:52.000Z",
+      "matched_through_frame": 13415,
+      "frames": 26779,
+      "original_frames": 26830,
+      "rule_version": 1,
+      "track": "Winter 2",
+      "trackId": "99864b635d1891d22e17eb9267527a07a92c49c0f02893729fa2ded90e3ca0f9",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
