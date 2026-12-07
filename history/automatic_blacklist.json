@@ -11232,6 +11232,38 @@
       "track": "Summer 1",
       "trackId": "5803f9e963625804e3de3246d043dc7dde847aa32e991f7f7326b0453f1fa038",
       "game_version": "0.6.2"
+    },
+    "a4f49035818a3e680ef559fe1be40e403b17850db924a5ac414aa16b4ed0d3ec": {
+      "userId": "a4f49035818a3e680ef559fe1be40e403b17850db924a5ac414aa16b4ed0d3ec",
+      "nickname": "FunDestroyer=(",
+      "recording_id": 82327437,
+      "uploaded_at": "2026-12-07T15:57:30.000Z",
+      "original_userId": "f630d2d467a0e909268eb43be6935a213ece2780cfe6e63bcb2badd4eb6a624f",
+      "original_recording_id": 37538235,
+      "original_uploaded_at": "2026-07-29T23:01:17.000Z",
+      "matched_through_frame": 10138,
+      "frames": 20246,
+      "original_frames": 20276,
+      "rule_version": 1,
+      "track": "Summer 3",
+      "trackId": "148826aa16ffaa23dbc453b32cff05e025ddbce1773fc7733cc13d218926515a",
+      "game_version": "0.6.2"
+    },
+    "650c03f275d19808c6c2c9ab18d751becc2b4e2d2b431e15915fe6633e8a6dee": {
+      "userId": "650c03f275d19808c6c2c9ab18d751becc2b4e2d2b431e15915fe6633e8a6dee",
+      "nickname": "FunDestroyer=(",
+      "recording_id": 82329079,
+      "uploaded_at": "2026-12-07T16:01:58.000Z",
+      "original_userId": "62e199602161765222e91b23db71fc2389e697746a0474a34f519857e2451635",
+      "original_recording_id": 15288756,
+      "original_uploaded_at": "2026-05-01T00:39:54.000Z",
+      "matched_through_frame": 17053,
+      "frames": 34097,
+      "original_frames": 34105,
+      "rule_version": 1,
+      "track": "Summer 4",
+      "trackId": "93c7363dfea7fb09ca1d23b72cad5df43a30841d41c8ff25fb544c85bb03c7ae",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
