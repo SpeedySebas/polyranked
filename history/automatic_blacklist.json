@@ -11200,6 +11200,22 @@
       "track": "Winter 1",
       "trackId": "7239b17057127936907a805b0caa5d8c6f6c97eca9bdabf1a5312dce479629b7",
       "game_version": "0.6.2"
+    },
+    "39e83c6eecc1259595c7fbffa7779ad83d369fb74ef2e6811a9e5b47ad3f2825": {
+      "userId": "39e83c6eecc1259595c7fbffa7779ad83d369fb74ef2e6811a9e5b47ad3f2825",
+      "nickname": "JJ 2",
+      "recording_id": 82293265,
+      "uploaded_at": "2026-12-07T14:35:19.000Z",
+      "original_userId": "2292e26ca9968c4e761da8667de1f2d2475fcfe83e44cb314770fd234d95f8bf",
+      "original_recording_id": 74338648,
+      "original_uploaded_at": "2026-11-14T23:01:43.000Z",
+      "matched_through_frame": 8481,
+      "frames": 16959,
+      "original_frames": 16961,
+      "rule_version": 1,
+      "track": "Winter 1",
+      "trackId": "7239b17057127936907a805b0caa5d8c6f6c97eca9bdabf1a5312dce479629b7",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
