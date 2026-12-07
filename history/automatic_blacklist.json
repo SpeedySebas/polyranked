@@ -11280,6 +11280,38 @@
       "track": "Winter 2",
       "trackId": "99864b635d1891d22e17eb9267527a07a92c49c0f02893729fa2ded90e3ca0f9",
       "game_version": "0.6.2"
+    },
+    "a6c0736a0932e06d1b398439171c9a19394dd27119f0a033f1fee926202d6f27": {
+      "userId": "a6c0736a0932e06d1b398439171c9a19394dd27119f0a033f1fee926202d6f27",
+      "nickname": "FunDestroyer=(",
+      "recording_id": 82336286,
+      "uploaded_at": "2026-12-07T16:21:06.000Z",
+      "original_userId": "0641686a43714adbe76dc63874648c04952dd91557add4000ef776b5197abb70",
+      "original_recording_id": 60618066,
+      "original_uploaded_at": "2026-10-13T06:41:42.000Z",
+      "matched_through_frame": 24908,
+      "frames": 49814,
+      "original_frames": 49815,
+      "rule_version": 1,
+      "track": "Summer 5",
+      "trackId": "7603aaeffa1989a649dfaa8e1804bed4481b49df233e377687d0669899566e52",
+      "game_version": "0.6.2"
+    },
+    "5b7f3214b9e3d2533809424bb2ed6fa7c7c3f1b95af41db510e5570d0ca1719a": {
+      "userId": "5b7f3214b9e3d2533809424bb2ed6fa7c7c3f1b95af41db510e5570d0ca1719a",
+      "nickname": "FunDestroyer=(",
+      "recording_id": 82335112,
+      "uploaded_at": "2026-12-07T16:18:07.000Z",
+      "original_userId": "c8873ca6a05717d0b8386dae318da578dd7e881f41359f4c0b02e28bb675efa8",
+      "original_recording_id": 68809273,
+      "original_uploaded_at": "2026-11-02T22:17:29.000Z",
+      "matched_through_frame": 17195,
+      "frames": 34356,
+      "original_frames": 34389,
+      "rule_version": 1,
+      "track": "Winter 3",
+      "trackId": "a5341fe706097cff2a3812a3fc0d87399254557328351ae8e5c882700fc1a196",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
