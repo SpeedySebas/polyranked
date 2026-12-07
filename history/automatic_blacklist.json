@@ -11408,6 +11408,38 @@
       "track": "Desert 5",
       "trackId": "e5d084e06db4ab71196fea44efeceb23c8561266a78669c324a38f92581fe2db",
       "game_version": "0.6.2"
+    },
+    "c850762036100cf6113adac148371d9cd6f66889386c702bc4a4fd66aec28b28": {
+      "userId": "c850762036100cf6113adac148371d9cd6f66889386c702bc4a4fd66aec28b28",
+      "nickname": "FunDestroyer=(",
+      "recording_id": 82343184,
+      "uploaded_at": "2026-12-07T16:39:25.000Z",
+      "original_userId": "c8873ca6a05717d0b8386dae318da578dd7e881f41359f4c0b02e28bb675efa8",
+      "original_recording_id": 69168917,
+      "original_uploaded_at": "2026-11-03T16:57:58.000Z",
+      "matched_through_frame": 9162,
+      "frames": 18315,
+      "original_frames": 18323,
+      "rule_version": 1,
+      "track": "Winter 5",
+      "trackId": "2fe4bd46b0075cc25fc770ce50adbb68447cf493c999635bb272d231811dd264",
+      "game_version": "0.6.2"
+    },
+    "8350a95a3a96d40aa2d19ecf1a9b9316c3b77e1a5ef2654eff63558c637cfdaa": {
+      "userId": "8350a95a3a96d40aa2d19ecf1a9b9316c3b77e1a5ef2654eff63558c637cfdaa",
+      "nickname": "FunDestroyer=(",
+      "recording_id": 82344122,
+      "uploaded_at": "2026-12-07T16:41:47.000Z",
+      "original_userId": "f630d2d467a0e909268eb43be6935a213ece2780cfe6e63bcb2badd4eb6a624f",
+      "original_recording_id": 36567552,
+      "original_uploaded_at": "2026-07-22T03:42:12.000Z",
+      "matched_through_frame": 9656,
+      "frames": 19307,
+      "original_frames": 19311,
+      "rule_version": 1,
+      "track": "Winter 4",
+      "trackId": "7d134c939df80c676a258266201beedd3b93572d5603f3ff4339ff8679803715",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
