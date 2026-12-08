@@ -11520,6 +11520,22 @@
       "track": "Desert 3",
       "trackId": "2806030c503abb41a1a26fa9a570888be14296172bb273798ef0ad87a108a2ec",
       "game_version": "0.6.2"
+    },
+    "ba78417b63b1d97efb96007546d8080e9834ddd1a233f48b904ee9b6f614bf0d": {
+      "userId": "ba78417b63b1d97efb96007546d8080e9834ddd1a233f48b904ee9b6f614bf0d",
+      "nickname": "Anonymous",
+      "recording_id": 82489367,
+      "uploaded_at": "2026-12-08T03:29:25.000Z",
+      "original_userId": "8a20be6e1f16bf393882db438e6ebb8fc225457c9299a2b25dbb4f4a54789f99",
+      "original_recording_id": 26669921,
+      "original_uploaded_at": "2026-06-06T23:58:52.000Z",
+      "matched_through_frame": 13415,
+      "frames": 26819,
+      "original_frames": 26830,
+      "rule_version": 1,
+      "track": "Winter 2",
+      "trackId": "99864b635d1891d22e17eb9267527a07a92c49c0f02893729fa2ded90e3ca0f9",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
