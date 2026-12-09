@@ -11888,6 +11888,22 @@
       "track": "Summer 1",
       "trackId": "5803f9e963625804e3de3246d043dc7dde847aa32e991f7f7326b0453f1fa038",
       "game_version": "0.6.2"
+    },
+    "0e51dcf85a9af0c4e9eb8ee9628a83ba67a8720e10d92aefe4222589335b959c": {
+      "userId": "0e51dcf85a9af0c4e9eb8ee9628a83ba67a8720e10d92aefe4222589335b959c",
+      "nickname": "Daniebananie",
+      "recording_id": 83020205,
+      "uploaded_at": "2026-12-09T12:39:18.000Z",
+      "original_userId": "645dae10402a92900b304db46440388833558a89a36647c864c872af60d8d518",
+      "original_recording_id": 48106946,
+      "original_uploaded_at": "2026-09-16T01:05:37.000Z",
+      "matched_through_frame": 10875,
+      "frames": 21745,
+      "original_frames": 21750,
+      "rule_version": 1,
+      "track": "Desert 4",
+      "trackId": "4697ea67b18c3f49b30a3d8884602115536650bc5435c88e3732e64d21a72d33",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
