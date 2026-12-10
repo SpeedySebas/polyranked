@@ -1,0 +1,112 @@
+{
+  "generated_at": "2026-12-10T00:01:13Z",
+  "release_at": "2026-12-10T00:00:00Z",
+  "snapshot": "snapshots/65c19348139cfee5ec005b12869e899892fe4e630892f008919fd77604bfa11b.json",
+  "source_commit": "ad4210653615de9d1d705d71ad3f5bbff4f09534",
+  "tracks": 87,
+  "entries": 87000,
+  "players": 40422,
+  "index_sha256": "5d455c2496a6ec915f8206126f1922c8c01c0fbd110a2b559a89fcc1d8aa88a5",
+  "top_20": [
+    {
+      "rank": 1,
+      "player": "Monstrosity",
+      "gsi": 3941.0
+    },
+    {
+      "rank": 2,
+      "player": "SpeedySebas",
+      "gsi": 3837.6
+    },
+    {
+      "rank": 3,
+      "player": "cheesebob (81)",
+      "gsi": 3533.2
+    },
+    {
+      "rank": 4,
+      "player": "youngfella",
+      "gsi": 3525.3
+    },
+    {
+      "rank": 5,
+      "player": "🇭🇰🦈 Wak3son🦈🇭🇰",
+      "gsi": 3514.1
+    },
+    {
+      "rank": 6,
+      "player": "ıllıllı 𝐊𝐢𝐤𝐢 ıllıllı",
+      "gsi": 3199.7
+    },
+    {
+      "rank": 7,
+      "player": "hwadz",
+      "gsi": 2678.3
+    },
+    {
+      "rank": 8,
+      "player": "LanceB_YT 🍃🌿",
+      "gsi": 2602.0
+    },
+    {
+      "rank": 9,
+      "player": "The Kroger",
+      "gsi": 2473.2
+    },
+    {
+      "rank": 10,
+      "player": "NeoRacer",
+      "gsi": 2269.4
+    },
+    {
+      "rank": 11,
+      "player": "jimy",
+      "gsi": 2210.1
+    },
+    {
+      "rank": 12,
+      "player": "Schemzboi",
+      "gsi": 2158.8
+    },
+    {
+      "rank": 13,
+      "player": "M oo 21 5ki 3x!!",
+      "gsi": 2095.4
+    },
+    {
+      "rank": 14,
+      "player": "xtuov",
+      "gsi": 2058.5
+    },
+    {
+      "rank": 15,
+      "player": "OL",
+      "gsi": 1945.8
+    },
+    {
+      "rank": 16,
+      "player": "tiro 😼",
+      "gsi": 1903.1
+    },
+    {
+      "rank": 17,
+      "player": "🐭GoodPlanet (1nd)😫",
+      "gsi": 1896.3
+    },
+    {
+      "rank": 18,
+      "player": "CSniper",
+      "gsi": 1880.0
+    },
+    {
+      "rank": 19,
+      "player": "Neki",
+      "gsi": 1875.4
+    },
+    {
+      "rank": 20,
+      "player": "Tvirty",
+      "gsi": 1826.6
+    }
+  ]
+}
