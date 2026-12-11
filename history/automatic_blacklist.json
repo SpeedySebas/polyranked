@@ -12128,6 +12128,22 @@
       "track": "Desert 5",
       "trackId": "e5d084e06db4ab71196fea44efeceb23c8561266a78669c324a38f92581fe2db",
       "game_version": "0.6.2"
+    },
+    "57042271e1716467f70458382293e866008ed2bf1aa15dc5cf1b999484dcbe7c": {
+      "userId": "57042271e1716467f70458382293e866008ed2bf1aa15dc5cf1b999484dcbe7c",
+      "nickname": "DK",
+      "recording_id": 84026963,
+      "uploaded_at": "2026-12-11T19:32:59.000Z",
+      "original_userId": "7e142efd51734e58413e8b1aca649e8c5ee83b399f0ce516bced2bd751c9be7c",
+      "original_recording_id": 78848318,
+      "original_uploaded_at": "2026-11-26T19:17:32.000Z",
+      "matched_through_frame": 12749,
+      "frames": 25497,
+      "original_frames": 25491,
+      "rule_version": 1,
+      "track": "Koselig",
+      "trackId": "315c9e95c567cce4feca78f5ad6e8d08d0a22dac0d56061af567b43eea3d4fa8",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
