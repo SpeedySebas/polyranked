@@ -12112,6 +12112,22 @@
       "track": "Summer 1",
       "trackId": "5803f9e963625804e3de3246d043dc7dde847aa32e991f7f7326b0453f1fa038",
       "game_version": "0.6.2"
+    },
+    "940f0a406376b0d680747f4e3d621f4e5d607b095ade0d976d8c776bd92dfc6b": {
+      "userId": "940f0a406376b0d680747f4e3d621f4e5d607b095ade0d976d8c776bd92dfc6b",
+      "nickname": "Anonymous",
+      "recording_id": 84025256,
+      "uploaded_at": "2026-12-11T19:28:22.000Z",
+      "original_userId": "645dae10402a92900b304db46440388833558a89a36647c864c872af60d8d518",
+      "original_recording_id": 67621784,
+      "original_uploaded_at": "2026-10-30T04:40:19.000Z",
+      "matched_through_frame": 14514,
+      "frames": 29014,
+      "original_frames": 29027,
+      "rule_version": 1,
+      "track": "Desert 5",
+      "trackId": "e5d084e06db4ab71196fea44efeceb23c8561266a78669c324a38f92581fe2db",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
