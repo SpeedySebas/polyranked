@@ -11952,6 +11952,22 @@
       "track": "Summer 3",
       "trackId": "148826aa16ffaa23dbc453b32cff05e025ddbce1773fc7733cc13d218926515a",
       "game_version": "0.6.2"
+    },
+    "d66ff7d148181e7d0dce63ce6b4f340555103c554bdf926c0fbdce2da2b85fb4": {
+      "userId": "d66ff7d148181e7d0dce63ce6b4f340555103c554bdf926c0fbdce2da2b85fb4",
+      "nickname": "Hunterislol",
+      "recording_id": 83723510,
+      "uploaded_at": "2026-12-11T06:25:59.000Z",
+      "original_userId": "0242738c933112690c03077e63d1e5e6167029ddf2a4b909ae1736fb75c8b1bf",
+      "original_recording_id": 75136394,
+      "original_uploaded_at": "2026-11-17T04:22:08.000Z",
+      "matched_through_frame": 21326,
+      "frames": 42609,
+      "original_frames": 42652,
+      "rule_version": 1,
+      "track": "Oyasumi",
+      "trackId": "a680fa81e6a4b9dec06b4197833f0a96334a275faf387d495c9c674ffd6b8686",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
