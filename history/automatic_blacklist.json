@@ -12096,6 +12096,22 @@
       "track": "Winter 4",
       "trackId": "7d134c939df80c676a258266201beedd3b93572d5603f3ff4339ff8679803715",
       "game_version": "0.6.2"
+    },
+    "f74927fb18be6398f4b1efae3d29430de5d50bd54ed8b24c640b9ba40623acec": {
+      "userId": "f74927fb18be6398f4b1efae3d29430de5d50bd54ed8b24c640b9ba40623acec",
+      "nickname": "Nohis57K",
+      "recording_id": 84015988,
+      "uploaded_at": "2026-12-11T19:05:22.000Z",
+      "original_userId": "03ed188ff27ff9e1970a7736ebb1c4eb804e2a882ca291392f7f8c040c740337",
+      "original_recording_id": 36078378,
+      "original_uploaded_at": "2026-07-17T23:21:50.000Z",
+      "matched_through_frame": 11150,
+      "frames": 21836,
+      "original_frames": 22299,
+      "rule_version": 1,
+      "track": "Summer 1",
+      "trackId": "5803f9e963625804e3de3246d043dc7dde847aa32e991f7f7326b0453f1fa038",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
