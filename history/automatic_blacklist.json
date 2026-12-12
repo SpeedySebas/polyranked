@@ -12640,6 +12640,22 @@
       "track": "Summer 1",
       "trackId": "5803f9e963625804e3de3246d043dc7dde847aa32e991f7f7326b0453f1fa038",
       "game_version": "0.6.2"
+    },
+    "33f223df84e5f840cc1c10929b2aa3cc8ce72a832d11d6e1ca2c659a46ed1e4a": {
+      "userId": "33f223df84e5f840cc1c10929b2aa3cc8ce72a832d11d6e1ca2c659a46ed1e4a",
+      "nickname": "67Aura",
+      "recording_id": 84279473,
+      "uploaded_at": "2026-12-12T22:49:19.000Z",
+      "original_userId": "6177a77b2e70f2cbfa2cc211c983695ec4016b0895f54ecd0c5f4b7856be3502",
+      "original_recording_id": 82861277,
+      "original_uploaded_at": "2026-12-09T01:31:00.000Z",
+      "matched_through_frame": 1,
+      "frames": 1,
+      "original_frames": 1,
+      "rule_version": 1,
+      "track": "Summer 1",
+      "trackId": "5803f9e963625804e3de3246d043dc7dde847aa32e991f7f7326b0453f1fa038",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
