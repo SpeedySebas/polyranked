@@ -1,0 +1,112 @@
+{
+  "generated_at": "2026-12-13T00:02:44Z",
+  "release_at": "2026-12-13T00:00:00Z",
+  "snapshot": "snapshots/aa29b2adf2e4cacdffb720baeca8589a2acfad52592453bed7555db07d747b4a.json",
+  "source_commit": "8e26780e8831e81940efe7b767abec7468c55589",
+  "tracks": 87,
+  "entries": 87000,
+  "players": 40499,
+  "index_sha256": "5d455c2496a6ec915f8206126f1922c8c01c0fbd110a2b559a89fcc1d8aa88a5",
+  "top_20": [
+    {
+      "rank": 1,
+      "player": "Monstrosity",
+      "gsi": 3959.8
+    },
+    {
+      "rank": 2,
+      "player": "SpeedySebas",
+      "gsi": 3855.9
+    },
+    {
+      "rank": 3,
+      "player": "cheesebob (81)",
+      "gsi": 3548.6
+    },
+    {
+      "rank": 4,
+      "player": "youngfella",
+      "gsi": 3537.9
+    },
+    {
+      "rank": 5,
+      "player": "🇭🇰🦈 Wak3son🦈🇭🇰",
+      "gsi": 3530.4
+    },
+    {
+      "rank": 6,
+      "player": "ıllıllı 𝐊𝐢𝐤𝐢 ıllıllı",
+      "gsi": 3214.6
+    },
+    {
+      "rank": 7,
+      "player": "hwadz",
+      "gsi": 2690.1
+    },
+    {
+      "rank": 8,
+      "player": "LanceB_YT 🍃🌿",
+      "gsi": 2612.0
+    },
+    {
+      "rank": 9,
+      "player": "The Kroger",
+      "gsi": 2467.8
+    },
+    {
+      "rank": 10,
+      "player": "jimy",
+      "gsi": 2180.6
+    },
+    {
+      "rank": 11,
+      "player": "Schemzboi",
+      "gsi": 2147.3
+    },
+    {
+      "rank": 12,
+      "player": "M oo 21 5ki 3x!!",
+      "gsi": 2102.6
+    },
+    {
+      "rank": 13,
+      "player": "xtuov",
+      "gsi": 2065.4
+    },
+    {
+      "rank": 14,
+      "player": "NeoRacer",
+      "gsi": 1957.8
+    },
+    {
+      "rank": 15,
+      "player": "OL",
+      "gsi": 1953.3
+    },
+    {
+      "rank": 16,
+      "player": "tiro 😼",
+      "gsi": 1909.1
+    },
+    {
+      "rank": 17,
+      "player": "🐭GoodPlanet (1nd)😫",
+      "gsi": 1909.1
+    },
+    {
+      "rank": 18,
+      "player": "[🇯🇵🧡]Jorrit",
+      "gsi": 1892.4
+    },
+    {
+      "rank": 19,
+      "player": "CSniper",
+      "gsi": 1884.6
+    },
+    {
+      "rank": 20,
+      "player": "indavl",
+      "gsi": 1809.4
+    }
+  ]
+}
