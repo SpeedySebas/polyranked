@@ -13392,6 +13392,38 @@
       "track": "Summer 1",
       "trackId": "5803f9e963625804e3de3246d043dc7dde847aa32e991f7f7326b0453f1fa038",
       "game_version": "0.6.2"
+    },
+    "46d6bc8eb08017886a88d294d4a17f9757327867b99e253a5d2e04f092da0a21": {
+      "userId": "46d6bc8eb08017886a88d294d4a17f9757327867b99e253a5d2e04f092da0a21",
+      "nickname": "a",
+      "recording_id": 84429765,
+      "uploaded_at": "2026-12-13T18:34:06.000Z",
+      "original_userId": "e578b94eeedd9874dbc3c6d959cc39628df19f3f5067e549fd06dc5d888521a5",
+      "original_recording_id": 43899106,
+      "original_uploaded_at": "2026-09-03T15:39:48.000Z",
+      "matched_through_frame": 11136,
+      "frames": 22271,
+      "original_frames": 22271,
+      "rule_version": 1,
+      "track": "Summer 1",
+      "trackId": "5803f9e963625804e3de3246d043dc7dde847aa32e991f7f7326b0453f1fa038",
+      "game_version": "0.6.2"
+    },
+    "cb261363eb81d443c1e093eaf52eed3d2c3e5faa0125b1b2bfc418c38ac0216b": {
+      "userId": "cb261363eb81d443c1e093eaf52eed3d2c3e5faa0125b1b2bfc418c38ac0216b",
+      "nickname": "a",
+      "recording_id": 84429796,
+      "uploaded_at": "2026-12-13T18:34:14.000Z",
+      "original_userId": "640fd3ba8462652b1dfbaad3ed5a87ccb686155e770a34dc241567f9c1aa46dd",
+      "original_recording_id": 82673512,
+      "original_uploaded_at": "2026-12-08T14:40:44.000Z",
+      "matched_through_frame": 11137,
+      "frames": 22274,
+      "original_frames": 22274,
+      "rule_version": 1,
+      "track": "Summer 1",
+      "trackId": "5803f9e963625804e3de3246d043dc7dde847aa32e991f7f7326b0453f1fa038",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
