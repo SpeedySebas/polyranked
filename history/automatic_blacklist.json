@@ -13472,6 +13472,22 @@
       "track": "Summer 1",
       "trackId": "5803f9e963625804e3de3246d043dc7dde847aa32e991f7f7326b0453f1fa038",
       "game_version": "0.6.2"
+    },
+    "b925d9b2b1c180ecbd5e204d5d330e97de1dbee497512711a441e158044f10d1": {
+      "userId": "b925d9b2b1c180ecbd5e204d5d330e97de1dbee497512711a441e158044f10d1",
+      "nickname": "miso [TAS]",
+      "recording_id": 84461798,
+      "uploaded_at": "2026-12-13T22:30:12.000Z",
+      "original_userId": "9780faca002e63e3ed048eec4c5d8965232ad64a74cb08a8a596b0fecb389a9c",
+      "original_recording_id": 80822531,
+      "original_uploaded_at": "2026-12-02T21:08:10.000Z",
+      "matched_through_frame": 15517,
+      "frames": 31033,
+      "original_frames": 31033,
+      "rule_version": 1,
+      "track": "Ghost City",
+      "trackId": "18b69f54f119cfb2867abded9a1574f0799a750ef94aa744d9ec8ef6b4d565ae",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
