@@ -13568,6 +13568,22 @@
       "track": "Summer 4",
       "trackId": "93c7363dfea7fb09ca1d23b72cad5df43a30841d41c8ff25fb544c85bb03c7ae",
       "game_version": "0.6.2"
+    },
+    "11ea48fdd40bf5577e7e0f663d99d4d7a73e0d17c33b3935299a2ae5db6fea39": {
+      "userId": "11ea48fdd40bf5577e7e0f663d99d4d7a73e0d17c33b3935299a2ae5db6fea39",
+      "nickname": "ytmannix",
+      "recording_id": 85159423,
+      "uploaded_at": "2026-12-15T21:24:53.000Z",
+      "original_userId": "2292e26ca9968c4e761da8667de1f2d2475fcfe83e44cb314770fd234d95f8bf",
+      "original_recording_id": 74339932,
+      "original_uploaded_at": "2026-11-14T23:10:57.000Z",
+      "matched_through_frame": 10825,
+      "frames": 21640,
+      "original_frames": 21650,
+      "rule_version": 1,
+      "track": "Desert 4",
+      "trackId": "4697ea67b18c3f49b30a3d8884602115536650bc5435c88e3732e64d21a72d33",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
