@@ -13728,6 +13728,22 @@
       "track": "Summer 1",
       "trackId": "5803f9e963625804e3de3246d043dc7dde847aa32e991f7f7326b0453f1fa038",
       "game_version": "0.6.2"
+    },
+    "8ba845616f795b3838bb6b752863f2a6949ae8fd7dddc69fab37a345097cd3da": {
+      "userId": "8ba845616f795b3838bb6b752863f2a6949ae8fd7dddc69fab37a345097cd3da",
+      "nickname": "Vivaan Sharma",
+      "recording_id": 85872972,
+      "uploaded_at": "2026-12-17T19:36:29.000Z",
+      "original_userId": "6debe613d26073b25cf19c633c7dd9ed80b58daf0fa175b708a6beb445b2cbae",
+      "original_recording_id": 56085542,
+      "original_uploaded_at": "2026-10-02T11:02:32.000Z",
+      "matched_through_frame": 17135,
+      "frames": 34270,
+      "original_frames": 34269,
+      "rule_version": 1,
+      "track": "Summer 4",
+      "trackId": "93c7363dfea7fb09ca1d23b72cad5df43a30841d41c8ff25fb544c85bb03c7ae",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
