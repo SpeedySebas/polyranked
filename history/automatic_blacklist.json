@@ -13920,6 +13920,22 @@
       "track": "Summer 1",
       "trackId": "5803f9e963625804e3de3246d043dc7dde847aa32e991f7f7326b0453f1fa038",
       "game_version": "0.6.2"
+    },
+    "8bf7fa4b5ff3775da95626e749e805bb70483d150c278507e90227d2e355f361": {
+      "userId": "8bf7fa4b5ff3775da95626e749e805bb70483d150c278507e90227d2e355f361",
+      "nickname": "ZSXWZ",
+      "recording_id": 86287467,
+      "uploaded_at": "2026-12-19T07:21:23.000Z",
+      "original_userId": "4e172e424c5817e62ff069cadd9aee6efb5413fecea17b4192156e7f13e818ff",
+      "original_recording_id": 50957572,
+      "original_uploaded_at": "2026-09-22T13:42:10.000Z",
+      "matched_through_frame": 13021,
+      "frames": 26011,
+      "original_frames": 26042,
+      "rule_version": 1,
+      "track": "Natsu",
+      "trackId": "81cede50724b1ee0c2ebcef973c37d620680766bd75771c5ae2728b8732c7a66",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
