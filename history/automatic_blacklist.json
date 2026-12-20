@@ -14256,6 +14256,38 @@
       "track": "Summer 3",
       "trackId": "148826aa16ffaa23dbc453b32cff05e025ddbce1773fc7733cc13d218926515a",
       "game_version": "0.6.2"
+    },
+    "f8c7a9f92e0ec7c9ceb00500cfda83c560956335d9bbeeb54d1e1b003632a85c": {
+      "userId": "f8c7a9f92e0ec7c9ceb00500cfda83c560956335d9bbeeb54d1e1b003632a85c",
+      "nickname": "Anonymous",
+      "recording_id": 86553892,
+      "uploaded_at": "2026-12-20T21:46:34.000Z",
+      "original_userId": "f630d2d467a0e909268eb43be6935a213ece2780cfe6e63bcb2badd4eb6a624f",
+      "original_recording_id": 37538235,
+      "original_uploaded_at": "2026-07-29T23:01:17.000Z",
+      "matched_through_frame": 10138,
+      "frames": 20264,
+      "original_frames": 20276,
+      "rule_version": 1,
+      "track": "Summer 3",
+      "trackId": "148826aa16ffaa23dbc453b32cff05e025ddbce1773fc7733cc13d218926515a",
+      "game_version": "0.6.2"
+    },
+    "79a20956364745c62d3eca201f09a650ba20b75593e91b172b553cc2daf8d039": {
+      "userId": "79a20956364745c62d3eca201f09a650ba20b75593e91b172b553cc2daf8d039",
+      "nickname": "Rad2009",
+      "recording_id": 86554308,
+      "uploaded_at": "2026-12-20T21:50:27.000Z",
+      "original_userId": "2e27bc0c064a3c76d63fc662a2852a2803db689a51cd0784dfbcbdf35a23bb41",
+      "original_recording_id": 10567928,
+      "original_uploaded_at": "2026-04-13T20:30:27.000Z",
+      "matched_through_frame": 10161,
+      "frames": 20321,
+      "original_frames": 20322,
+      "rule_version": 1,
+      "track": "Summer 3",
+      "trackId": "148826aa16ffaa23dbc453b32cff05e025ddbce1773fc7733cc13d218926515a",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
