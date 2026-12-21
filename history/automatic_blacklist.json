@@ -14336,6 +14336,38 @@
       "track": "Summer 3",
       "trackId": "148826aa16ffaa23dbc453b32cff05e025ddbce1773fc7733cc13d218926515a",
       "game_version": "0.6.2"
+    },
+    "bd56a2ffa69d8c56a6f319a0d56542c90993f2c5502472285b31b5580aa27434": {
+      "userId": "bd56a2ffa69d8c56a6f319a0d56542c90993f2c5502472285b31b5580aa27434",
+      "nickname": "Anonymous",
+      "recording_id": 86582088,
+      "uploaded_at": "2026-12-21T03:15:31.000Z",
+      "original_userId": "f630d2d467a0e909268eb43be6935a213ece2780cfe6e63bcb2badd4eb6a624f",
+      "original_recording_id": 37538235,
+      "original_uploaded_at": "2026-07-29T23:01:17.000Z",
+      "matched_through_frame": 10138,
+      "frames": 20265,
+      "original_frames": 20276,
+      "rule_version": 1,
+      "track": "Summer 3",
+      "trackId": "148826aa16ffaa23dbc453b32cff05e025ddbce1773fc7733cc13d218926515a",
+      "game_version": "0.6.2"
+    },
+    "22680c840605c4cf10a6f805c5c9dedf4b5074d0869cb2d00ed810e294bdd0fb": {
+      "userId": "22680c840605c4cf10a6f805c5c9dedf4b5074d0869cb2d00ed810e294bdd0fb",
+      "nickname": "Anonymous",
+      "recording_id": 86582357,
+      "uploaded_at": "2026-12-21T03:18:49.000Z",
+      "original_userId": "f630d2d467a0e909268eb43be6935a213ece2780cfe6e63bcb2badd4eb6a624f",
+      "original_recording_id": 37538235,
+      "original_uploaded_at": "2026-07-29T23:01:17.000Z",
+      "matched_through_frame": 10138,
+      "frames": 20261,
+      "original_frames": 20276,
+      "rule_version": 1,
+      "track": "Summer 3",
+      "trackId": "148826aa16ffaa23dbc453b32cff05e025ddbce1773fc7733cc13d218926515a",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
