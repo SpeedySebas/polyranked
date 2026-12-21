@@ -14384,6 +14384,22 @@
       "track": "Out of Bounds",
       "trackId": "d57a81355f36d5ef0bd2c063d251baf6d28401c275a8b3e3a62e0ae5071a2559",
       "game_version": "0.6.2"
+    },
+    "b586a1ea40015fb692946497a21a70e3f61a636bfd9764f7bfed82f81923c2e1": {
+      "userId": "b586a1ea40015fb692946497a21a70e3f61a636bfd9764f7bfed82f81923c2e1",
+      "nickname": "Anonymous",
+      "recording_id": 86620896,
+      "uploaded_at": "2026-12-21T09:16:52.000Z",
+      "original_userId": "f630d2d467a0e909268eb43be6935a213ece2780cfe6e63bcb2badd4eb6a624f",
+      "original_recording_id": 35931844,
+      "original_uploaded_at": "2026-07-16T22:12:49.000Z",
+      "matched_through_frame": 7589,
+      "frames": 15176,
+      "original_frames": 15178,
+      "rule_version": 1,
+      "track": "Summer 2",
+      "trackId": "7eac4fee1111152cfba4d3737410264ca0f22c7f5a2211e79f0099589b8b48c0",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
