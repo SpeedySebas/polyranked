@@ -14304,6 +14304,22 @@
       "track": "Summer 3",
       "trackId": "148826aa16ffaa23dbc453b32cff05e025ddbce1773fc7733cc13d218926515a",
       "game_version": "0.6.2"
+    },
+    "dd516419e9ffd7c7a561577e0932f604771b165d18a603cb131fc0d44ebc8a4d": {
+      "userId": "dd516419e9ffd7c7a561577e0932f604771b165d18a603cb131fc0d44ebc8a4d",
+      "nickname": "MrBarney",
+      "recording_id": 86565448,
+      "uploaded_at": "2026-12-20T23:54:13.000Z",
+      "original_userId": "645dae10402a92900b304db46440388833558a89a36647c864c872af60d8d518",
+      "original_recording_id": 66684154,
+      "original_uploaded_at": "2026-10-28T04:49:59.000Z",
+      "matched_through_frame": 18496,
+      "frames": 36990,
+      "original_frames": 36992,
+      "rule_version": 1,
+      "track": "Summer 6",
+      "trackId": "c117823cf6788e3247b9ee63a0c091c07352bbe352c650a7790dc6718148c2fa",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
