@@ -14672,6 +14672,22 @@
       "track": "Desert 3",
       "trackId": "2806030c503abb41a1a26fa9a570888be14296172bb273798ef0ad87a108a2ec",
       "game_version": "0.6.2"
+    },
+    "0edd93b8d2b68c5fdfed06cf785fb2407e1e976bca870bf0d7f15908f119d838": {
+      "userId": "0edd93b8d2b68c5fdfed06cf785fb2407e1e976bca870bf0d7f15908f119d838",
+      "nickname": "Anonymous",
+      "recording_id": 87019829,
+      "uploaded_at": "2026-12-23T11:06:39.000Z",
+      "original_userId": "03ed188ff27ff9e1970a7736ebb1c4eb804e2a882ca291392f7f8c040c740337",
+      "original_recording_id": 36078378,
+      "original_uploaded_at": "2026-07-17T23:21:50.000Z",
+      "matched_through_frame": 11150,
+      "frames": 21807,
+      "original_frames": 22299,
+      "rule_version": 1,
+      "track": "Summer 1",
+      "trackId": "5803f9e963625804e3de3246d043dc7dde847aa32e991f7f7326b0453f1fa038",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
