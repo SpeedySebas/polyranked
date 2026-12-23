@@ -14704,6 +14704,38 @@
       "track": "Summer 2",
       "trackId": "7eac4fee1111152cfba4d3737410264ca0f22c7f5a2211e79f0099589b8b48c0",
       "game_version": "0.6.2"
+    },
+    "97083b4a5cf94db9012e3daf942536827a575813f3a7f78cc504768f3b6cc189": {
+      "userId": "97083b4a5cf94db9012e3daf942536827a575813f3a7f78cc504768f3b6cc189",
+      "nickname": "LIVIN_LIKE_R",
+      "recording_id": 87043827,
+      "uploaded_at": "2026-12-23T13:57:38.000Z",
+      "original_userId": "f630d2d467a0e909268eb43be6935a213ece2780cfe6e63bcb2badd4eb6a624f",
+      "original_recording_id": 37538235,
+      "original_uploaded_at": "2026-07-29T23:01:17.000Z",
+      "matched_through_frame": 10138,
+      "frames": 20275,
+      "original_frames": 20276,
+      "rule_version": 1,
+      "track": "Summer 3",
+      "trackId": "148826aa16ffaa23dbc453b32cff05e025ddbce1773fc7733cc13d218926515a",
+      "game_version": "0.6.2"
+    },
+    "3ca49c000f25c9e0bfd499d82d13e1d0221cc5603866d094bfe98174e78f6fea": {
+      "userId": "3ca49c000f25c9e0bfd499d82d13e1d0221cc5603866d094bfe98174e78f6fea",
+      "nickname": "schuh",
+      "recording_id": 87043627,
+      "uploaded_at": "2026-12-23T13:56:27.000Z",
+      "original_userId": "03ed188ff27ff9e1970a7736ebb1c4eb804e2a882ca291392f7f8c040c740337",
+      "original_recording_id": 36078378,
+      "original_uploaded_at": "2026-07-17T23:21:50.000Z",
+      "matched_through_frame": 11150,
+      "frames": 21805,
+      "original_frames": 22299,
+      "rule_version": 1,
+      "track": "Summer 1",
+      "trackId": "5803f9e963625804e3de3246d043dc7dde847aa32e991f7f7326b0453f1fa038",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
