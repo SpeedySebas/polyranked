@@ -14784,6 +14784,22 @@
       "track": "Summer 1",
       "trackId": "5803f9e963625804e3de3246d043dc7dde847aa32e991f7f7326b0453f1fa038",
       "game_version": "0.6.2"
+    },
+    "203a8a81a96b88ef61cb57f8786ed7bf25baaa6c9ca9194e3c8bfe4d5878b7be": {
+      "userId": "203a8a81a96b88ef61cb57f8786ed7bf25baaa6c9ca9194e3c8bfe4d5878b7be",
+      "nickname": "themorbidzoo",
+      "recording_id": 87298097,
+      "uploaded_at": "2026-12-25T11:31:37.000Z",
+      "original_userId": "03ed188ff27ff9e1970a7736ebb1c4eb804e2a882ca291392f7f8c040c740337",
+      "original_recording_id": 69902266,
+      "original_uploaded_at": "2026-11-05T03:41:05.000Z",
+      "matched_through_frame": 9239,
+      "frames": 17983,
+      "original_frames": 18477,
+      "rule_version": 1,
+      "track": "Winter 5",
+      "trackId": "2fe4bd46b0075cc25fc770ce50adbb68447cf493c999635bb272d231811dd264",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
