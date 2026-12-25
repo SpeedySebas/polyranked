@@ -14800,6 +14800,22 @@
       "track": "Winter 5",
       "trackId": "2fe4bd46b0075cc25fc770ce50adbb68447cf493c999635bb272d231811dd264",
       "game_version": "0.6.2"
+    },
+    "dff383324ee8ca64a1328c60d24801505ac8dd184d8238d6ef64dca17df973b3": {
+      "userId": "dff383324ee8ca64a1328c60d24801505ac8dd184d8238d6ef64dca17df973b3",
+      "nickname": "[TAS] Input Spam",
+      "recording_id": 87352267,
+      "uploaded_at": "2026-12-25T21:51:21.000Z",
+      "original_userId": "03ed188ff27ff9e1970a7736ebb1c4eb804e2a882ca291392f7f8c040c740337",
+      "original_recording_id": 70223002,
+      "original_uploaded_at": "2026-11-05T16:12:30.000Z",
+      "matched_through_frame": 6907,
+      "frames": 13814,
+      "original_frames": 13814,
+      "rule_version": 1,
+      "track": "Lu Muvimento",
+      "trackId": "27429a1d1bf05770851e3919af70f47c6cd7a269c67032b084fb4345f6c271ce",
+      "game_version": "0.6.2"
     }
   },
   "exempt_user_ids": []
