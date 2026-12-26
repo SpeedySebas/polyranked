@@ -1,0 +1,112 @@
+{
+  "generated_at": "2026-12-26T00:03:51Z",
+  "release_at": "2026-12-26T00:00:00Z",
+  "snapshot": "snapshots/2616b670b796d2df12b6ed9fbdaa01cea80752aa19dc3d70e81391d33aea0ac7.json",
+  "source_commit": "97fe0a220acf4c545be83082c1cd4d1759edba9c",
+  "tracks": 87,
+  "entries": 87000,
+  "players": 40507,
+  "index_sha256": "5d455c2496a6ec915f8206126f1922c8c01c0fbd110a2b559a89fcc1d8aa88a5",
+  "top_20": [
+    {
+      "rank": 1,
+      "player": "SpeedySebas",
+      "gsi": 3862.2
+    },
+    {
+      "rank": 2,
+      "player": "Monstrosity",
+      "gsi": 3807.3
+    },
+    {
+      "rank": 3,
+      "player": "cheesebob (81)",
+      "gsi": 3555.2
+    },
+    {
+      "rank": 4,
+      "player": "youngfella",
+      "gsi": 3542.8
+    },
+    {
+      "rank": 5,
+      "player": "🇭🇰🦈 Wak3son🦈🇭🇰",
+      "gsi": 3525.8
+    },
+    {
+      "rank": 6,
+      "player": "ıllıllı 𝐊𝐢𝐤𝐢 ıllıllı",
+      "gsi": 3200.8
+    },
+    {
+      "rank": 7,
+      "player": "YT: LanceB_YT",
+      "gsi": 2770.0
+    },
+    {
+      "rank": 8,
+      "player": "The Kroger",
+      "gsi": 2469.2
+    },
+    {
+      "rank": 9,
+      "player": "hwadz",
+      "gsi": 2452.6
+    },
+    {
+      "rank": 10,
+      "player": "Schemzboi",
+      "gsi": 2168.8
+    },
+    {
+      "rank": 11,
+      "player": "DM",
+      "gsi": 2149.9
+    },
+    {
+      "rank": 12,
+      "player": "M oo 21 5ki 3x!!",
+      "gsi": 2057.8
+    },
+    {
+      "rank": 13,
+      "player": "indavl",
+      "gsi": 2039.0
+    },
+    {
+      "rank": 14,
+      "player": "xtuov",
+      "gsi": 2028.4
+    },
+    {
+      "rank": 15,
+      "player": "NeoRacer",
+      "gsi": 2011.1
+    },
+    {
+      "rank": 16,
+      "player": "OL",
+      "gsi": 1983.9
+    },
+    {
+      "rank": 17,
+      "player": "tiro 😼",
+      "gsi": 1914.7
+    },
+    {
+      "rank": 18,
+      "player": "Vertexpoint",
+      "gsi": 1887.6
+    },
+    {
+      "rank": 19,
+      "player": "CSniper",
+      "gsi": 1883.4
+    },
+    {
+      "rank": 20,
+      "player": "🐭GoodPlanet (1nd)😫",
+      "gsi": 1860.7
+    }
+  ]
+}
