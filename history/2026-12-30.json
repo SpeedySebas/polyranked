@@ -1,0 +1,112 @@
+{
+  "generated_at": "2026-12-30T00:02:57Z",
+  "release_at": "2026-12-30T00:00:00Z",
+  "snapshot": "snapshots/07514b519e3933f4ccf747a3b0de598e63a7e79215521e5b9ca50436eebf81cc.json",
+  "source_commit": "f27acf869bd35f1e0d073b1a9901cd3e0ef3deb7",
+  "tracks": 87,
+  "entries": 87000,
+  "players": 40431,
+  "index_sha256": "5d455c2496a6ec915f8206126f1922c8c01c0fbd110a2b559a89fcc1d8aa88a5",
+  "top_20": [
+    {
+      "rank": 1,
+      "player": "Monstrosity",
+      "gsi": 3916.3
+    },
+    {
+      "rank": 2,
+      "player": "SpeedySebas",
+      "gsi": 3821.5
+    },
+    {
+      "rank": 3,
+      "player": "youngfella",
+      "gsi": 3521.2
+    },
+    {
+      "rank": 4,
+      "player": "cheesebob (81)",
+      "gsi": 3520.0
+    },
+    {
+      "rank": 5,
+      "player": "🇭🇰🦈 Wak3son🦈🇭🇰",
+      "gsi": 3465.3
+    },
+    {
+      "rank": 6,
+      "player": "ıllıllı 𝐊𝐢𝐤𝐢 ıllıllı",
+      "gsi": 3170.0
+    },
+    {
+      "rank": 7,
+      "player": "YT: LanceB_YT",
+      "gsi": 2507.6
+    },
+    {
+      "rank": 8,
+      "player": "hwadz",
+      "gsi": 2488.8
+    },
+    {
+      "rank": 9,
+      "player": "The Kroger",
+      "gsi": 2447.4
+    },
+    {
+      "rank": 10,
+      "player": "DM",
+      "gsi": 2389.8
+    },
+    {
+      "rank": 11,
+      "player": "lammie",
+      "gsi": 2311.3
+    },
+    {
+      "rank": 12,
+      "player": "Schemzboi",
+      "gsi": 2149.9
+    },
+    {
+      "rank": 13,
+      "player": "M oo 21 5ki 3x!!",
+      "gsi": 2022.5
+    },
+    {
+      "rank": 14,
+      "player": "indavl",
+      "gsi": 2020.0
+    },
+    {
+      "rank": 15,
+      "player": "xtuov",
+      "gsi": 2007.9
+    },
+    {
+      "rank": 16,
+      "player": "OL",
+      "gsi": 1997.5
+    },
+    {
+      "rank": 17,
+      "player": "NeoRacer",
+      "gsi": 1995.1
+    },
+    {
+      "rank": 18,
+      "player": "tiro 😼",
+      "gsi": 1892.4
+    },
+    {
+      "rank": 19,
+      "player": "Vertexpoint",
+      "gsi": 1874.9
+    },
+    {
+      "rank": 20,
+      "player": "CSniper",
+      "gsi": 1846.6
+    }
+  ]
+}
