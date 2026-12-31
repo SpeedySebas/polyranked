@@ -11,9 +11,13 @@ Tests mathematical correctness of:
 7. Leaderboard Deduplication and [TAS] Filtering
 """
 
+import json
 import math
 import os
+import re
+import shutil
 import sys
+import tempfile
 import unittest
 import numpy as np
 
@@ -27,6 +31,7 @@ from power_ranking_system import (
     load_community_tracks,
     TrackRegistry,
     PeakQualityIndexEngine,
+    PowerRankingSystem,
     VersatilityDepthIndexEngine,
     calculate_dynamic_track_weight,
     calculate_smooth_track_score,
@@ -72,6 +77,7 @@ from power_ranking_system import (
     evaluate_player_strategy,
     evaluate_candidate_tracks_roi,
     format_target_objective,
+    update_methodology_html,
     CONFIDENCE_FACTOR_HIGH,
     CONFIDENCE_FACTOR_MEDIUM,
     CONFIDENCE_FACTOR_LOW,
@@ -927,6 +933,76 @@ class TestRepresentativePlayerScenarios(unittest.TestCase):
         self.assertIn("Flying Dreams", reg.all_tracks)
         self.assertEqual(reg.get_domain("Flying Dreams"), "Technical")
         self.assertEqual(reg.get_subgenre("Flying Dreams"), "Speedfun")
+
+
+class TestPlayerPaintAndIds(unittest.TestCase):
+    """The site paints each player's own car and links to them by ID."""
+
+    GREEN = "AAAAAEqOAP___xMTE2ZmZg"
+    PURPLE = "AAQAAAAAAI4AU44AUwAAAA"
+    TRACKS = list(MAIN_TRACKS)[:5]
+
+    def _entry(self, name, uid, frames, style=None, day="01"):
+        entry = {"nickname": name, "userId": uid, "frames": frames, "time": f"2026-12-{day}T00:00:00.000Z"}
+        if style is not None:
+            entry["carStyle"] = style
+        return entry
+
+    def _report(self, boards, **options):
+        system = PowerRankingSystem(alt_mappings=options.get("alts") or {"nobody": "nobody"}, blacklisted_players=set())
+        return system.compute_all_rankings(boards, track_totals={name: 100000 for name in boards})
+
+    def _players(self, report):
+        return {player["username"]: player for player in report["players"]}
+
+    def test_newest_paint_wins(self):
+        boards = {name: [self._entry("Ada", "ada", 100, self.GREEN, "02")] for name in self.TRACKS}
+        boards[self.TRACKS[2]] = [self._entry("Ada", "ada", 100, self.PURPLE, "20")]
+        self.assertEqual(self._players(self._report(boards))["Ada"]["car_style"], self.PURPLE)
+
+    def test_missing_or_broken_paint_is_left_out(self):
+        for style in (None, "", "short", "<script>alert(1)</scr>"):
+            with self.subTest(style=style):
+                boards = {name: [self._entry("Ada", "ada", 100, style)] for name in self.TRACKS}
+                self.assertIsNone(self._players(self._report(boards))["Ada"]["car_style"])
+
+    def test_same_name_gets_different_ids_and_alts_share_one(self):
+        boards = {name: [self._entry("Anonymous", "one", 100), self._entry("Anonymous", "two", 110)] for name in self.TRACKS}
+        ids = {player["public_id"] for player in self._report(boards)["players"]}
+        self.assertEqual(len(ids), 2)
+
+        alts = {"main account": "Main Account", "second account": "Main Account"}
+        fast_main = {name: [self._entry("Main Account", "m", 100), self._entry("Second Account", "s", 110)] for name in self.TRACKS}
+        fast_alt = {name: [self._entry("Main Account", "m", 110), self._entry("Second Account", "s", 100)] for name in self.TRACKS}
+        first, second = (self._report(boards, alts=alts)["players"] for boards in (fast_main, fast_alt))
+        self.assertEqual((len(first), len(second)), (1, 1))
+        self.assertEqual(first[0]["public_id"], second[0]["public_id"])
+
+    def test_paint_never_changes_a_score(self):
+        plain = {name: [self._entry("Ada", "ada", 100), self._entry("Bo", "bo", 110)] for name in self.TRACKS}
+        painted = {name: [self._entry("Ada", "ada", 100, self.GREEN), self._entry("Bo", "bo", 110, self.PURPLE)] for name in self.TRACKS}
+        scores = [
+            {name: (player["gsi"], player["engine1"]["pqi"], player["engine2"]["vdi"], player["gsi_rank"]) for name, player in self._players(self._report(boards)).items()}
+            for boards in (plain, painted)
+        ]
+        self.assertEqual(scores[0], scores[1])
+
+    def test_only_players_with_enough_tracks_are_published_with_paint(self):
+        boards = {name: [self._entry("Ada", "ada", 100, self.GREEN)] for name in self.TRACKS}
+        boards[self.TRACKS[0]].append(self._entry("Bo", "bo", 110, self.PURPLE))
+        report = self._report(boards)
+        template = os.path.join(os.path.dirname(SCRIPTS_DIR), "site", "template.html")
+        with tempfile.TemporaryDirectory() as folder:
+            page = os.path.join(folder, "index.html")
+            shutil.copyfile(template, page)
+            self.assertTrue(update_methodology_html(report, html_path=page, index_path=page))
+            with open(page, encoding="utf-8") as handle:
+                rows = json.loads(re.search(r"const PLAYERS = (.*?);\s*\n", handle.read()).group(1))
+        published = {row["u"]: row for row in rows}
+        self.assertEqual(published["Ada"]["k"], self.GREEN)
+        self.assertRegex(published["Ada"]["i"], r"^[0-9a-f]{10}$")
+        self.assertNotIn("k", published["Bo"])
+        self.assertNotIn("i", published["Bo"])
 
 
 if __name__ == "__main__":

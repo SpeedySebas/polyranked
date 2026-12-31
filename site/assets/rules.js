@@ -1,0 +1,79 @@
+// The scoring rules and small calculations the page needs. No page code in here, so Node can test it.
+const PolyRules = (function () {
+    'use strict';
+
+    // Same numbers as power_rankings/power_ranking_system.py. tests/test_site.py compares them.
+    const RULES = {
+        "listLength": 1000,
+        "normalTrackPlayers": 100000,
+        "weightSlope": 0.18,
+        "weightMin": 0.65,
+        "weightMax": 1.85,
+        "positionDrop": 0.6,
+        "recordBonus": 1.25,
+        "best6Slots": 6,
+        "best6Keep": 0.85,
+        "best15Slots": 15,
+        "best15Keep": 0.9,
+        "average": 1000,
+        "spread": 200,
+        "best6Share": 0.7,
+        "best15Share": 0.3,
+        "minTracks": 5,
+        "mostlyShare": 0.7
+    };
+
+    const trackWeight = players => Math.min(RULES.weightMax, Math.max(RULES.weightMin,
+        1 + RULES.weightSlope * Math.log10(Math.max(1, players) / RULES.normalTrackPlayers)));
+
+    const pointsFor = (position, weight) =>
+        weight * 100 / (1 + RULES.positionDrop * Math.log(position)) * (position === 1 ? RULES.recordBonus : 1);
+
+    // How much of the average one slot is worth. Slot 0 is the player's best track.
+    const slotShare = (slot, slots, keep) => {
+        let total = 0;
+        for (let index = 0; index < slots; index++) total += keep ** index;
+        return keep ** slot / total;
+    };
+
+    // Weighted average of the best scores. Empty slots count as zero.
+    const bestOf = (scores, slots, keep) => scores.slice().sort((a, b) => b - a).slice(0, slots)
+        .reduce((sum, score, slot) => sum + score * slotShare(slot, slots, keep), 0);
+    const best6 = scores => bestOf(scores, RULES.best6Slots, RULES.best6Keep);
+    const best15 = scores => bestOf(scores, RULES.best15Slots, RULES.best15Keep);
+
+    // PolyTrack stores a car as 16 bytes: version, pattern, rims, exhaust, then four colors, blue byte first.
+    const NO_PAINT = { body: '#555555', stripe: '#555555', frame: '#555555', rims: '#555555' };
+    const paint = carStyle => {
+        if (!/^[A-Za-z0-9_-]{22}$/.test(carStyle || '')) return NO_PAINT;
+        const bytes = Array.from(atob(carStyle.replace(/-/g, '+').replace(/_/g, '/')), char => char.charCodeAt(0));
+        if (bytes[0] !== 0) return NO_PAINT;
+        const color = start => '#' + [bytes[start + 2], bytes[start + 1], bytes[start]].map(value => value.toString(16).padStart(2, '0')).join('');
+        return { body: color(4), stripe: color(7), frame: color(10), rims: color(13) };
+    };
+
+    // Distances are measured back from the finish and sorted. Every car takes the lane with the most open road.
+    const packLanes = (distances, carLength, gap) => {
+        for (let count = 1; ; count++) {
+            const last = new Array(count).fill(-Infinity);
+            const lanes = [];
+            for (const distance of distances) {
+                const lane = last.indexOf(Math.min(...last));
+                if (distance - last[lane] < carLength + gap) break;
+                last[lane] = distance;
+                lanes.push(lane);
+            }
+            if (lanes.length === distances.length) return { count, lanes };
+        }
+    };
+
+    const ordinal = number => {
+        const tens = number % 100;
+        const ending = tens > 10 && tens < 14 ? 'th' : { 1: 'st', 2: 'nd', 3: 'rd' }[number % 10] || 'th';
+        return number.toLocaleString('en-US') + ending;
+    };
+
+    return { RULES, NO_PAINT, trackWeight, pointsFor, slotShare, best6, best15, paint, packLanes, ordinal };
+})();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = PolyRules;

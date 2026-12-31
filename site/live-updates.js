@@ -104,9 +104,9 @@
             const badge = document.getElementById('update-countdown');
             badge.textContent = status.text;
             badge.dataset.state = status.state;
-            badge.title = status.ready ? 'Fresh rankings are downloaded and ready to appear when the timer reaches zero.'
-                : status.state === 'waiting' ? 'The cloud update is late. Checking every 15 seconds; fresh rankings will appear automatically. The last-updated time still describes the displayed data.'
-                : 'Updates are scheduled every five minutes (:00, :05, :10, and so on). GitHub may delay scheduled builds. The next data is not downloaded yet.';
+            badge.title = status.ready ? 'The next rankings are downloaded and waiting for the timer.'
+                : status.state === 'waiting' ? 'The next update is late. This page checks every 15 seconds and shows it as soon as it lands.'
+                : 'Rankings are due every five minutes. GitHub builds them and is sometimes late.';
             if (status.state === 'loading') document.getElementById('loading-state').textContent = status.text;
         },
     });

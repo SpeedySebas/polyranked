@@ -25,6 +25,7 @@ Architectural Highlights (v10.2):
 import argparse
 import asyncio
 import csv
+import hashlib
 import json
 import math
 import os
@@ -1301,6 +1302,25 @@ def process_raw_leaderboard(
     return cleaned
 
 
+CAR_STYLE_PATTERN = re.compile(r"[A-Za-z0-9_-]{22}")
+
+
+def newest_car_style(records) -> Optional[str]:
+    """Return the car paint from a player's most recent run, or None if they have no usable paint."""
+    painted = [
+        record["raw_entry"] for record in records
+        if CAR_STYLE_PATTERN.fullmatch(str(record.get("raw_entry", {}).get("carStyle") or ""))
+    ]
+    if not painted:
+        return None
+    return max(painted, key=lambda entry: str(entry.get("time") or ""))["carStyle"]
+
+
+def public_player_id(canonical_key: str) -> str:
+    """Return a short stable ID for links. Names can't do this: thousands of players are 'Anonymous'."""
+    return hashlib.sha256(canonical_key.encode("utf-8")).hexdigest()[:10]
+
+
 async def fetch_leaderboard_page(
     track_name: str,
     track_id: str,
@@ -2098,6 +2118,8 @@ class PowerRankingSystem:
             combined_players.append({
                 "username": meta["canonical_nickname"],
                 "userId": meta["userId"],
+                "public_id": public_player_id(key),
+                "car_style": newest_car_style(meta["track_records"].values()),
                 "gsi": round(gsi, 2),
                 "z_pqi": round(z_pqi, 4),
                 "z_vdi": round(z_vdi, 4),
@@ -2628,7 +2650,7 @@ def update_methodology_html(report: Dict[str, Any], html_path: str = "methodolog
             fs_info = dp.get("fullspeed", {})
             tech_info = dp.get("technical", {})
 
-            minified_players.append({
+            row = {
                 "r": p["gsi_rank"],
                 "u": p["username"],
                 "g": round(p["gsi"], 1),
@@ -2672,7 +2694,14 @@ def update_methodology_html(report: Dict[str, Any], html_path: str = "methodolog
                     ]
                 },
                 "trk": trk_list
-            })
+            }
+            # Paint and link IDs only for players with enough tracks, to keep the download small.
+            if e2.get("is_active"):
+                if p.get("car_style"):
+                    row["k"] = p["car_style"]
+                if p.get("public_id"):
+                    row["i"] = p["public_id"]
+            minified_players.append(row)
 
         players_json = json.dumps(minified_players, separators=(',', ':'), ensure_ascii=False)
 

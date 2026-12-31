@@ -1,4 +1,5 @@
 """Fetch complete live leaderboards and build the static site for GitHub Pages."""
+import argparse
 import asyncio
 from datetime import datetime, timezone
 import hashlib
@@ -165,6 +166,38 @@ def save_daily_summary(source, history_dir):
     return True
 
 
+def write_page(stage):
+    """Write the page and its files. Rankings live in separate snapshots, so this needs no fetch."""
+    site = ROOT / "site"
+    client = (site / "live-updates.js").read_bytes()
+    assets = sorted(path for path in (site / "assets").rglob("*") if path.is_file())
+    version = hashlib.sha256(b"".join(path.read_bytes() for path in assets)).hexdigest()[:16]
+    for path in assets:
+        data = path.read_bytes()
+        if path.suffix in (".css", ".js"):
+            data = data.replace(b"ASSET_VERSION", version.encode())
+        target = stage / path.relative_to(site)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+    shell = (site / "template.html").read_text(encoding="utf-8")
+    shell = shell.replace("LIVE_CLIENT_VERSION", hashlib.sha256(client).hexdigest()[:16]).replace("ASSET_VERSION", version)
+    index = stage / "index.html"
+    index.write_text(shell, encoding="utf-8")
+    shutil.copyfile(index, stage / "methodology.html")
+    (stage / "live-updates.js").write_bytes(client)
+    (stage / ".nojekyll").touch()
+    return index
+
+
+def refresh_page():
+    """Update the page in dist/ and keep the rankings already there. For local design work."""
+    destination = ROOT / "dist"
+    if not (destination / "update.json").exists():
+        raise FileNotFoundError("dist/ has no rankings yet; run python build_site.py once first")
+    write_page(destination)
+    report_progress("Page files refreshed in dist/. Rankings were not fetched again.")
+
+
 async def build():
     started_at = datetime.now(timezone.utc)
     system = PowerRankingSystem()
@@ -226,12 +259,7 @@ async def build():
         (stage / "update.json").write_text(json.dumps({"schema": 1, "snapshots": snapshots}, separators=(",", ":")) + "\n", encoding="utf-8")
 
         # Ship a small page shell; the browser chooses the correct released snapshot.
-        client = (ROOT / "site" / "live-updates.js").read_bytes()
-        shell = (ROOT / "site" / "template.html").read_text(encoding="utf-8").replace("LIVE_CLIENT_VERSION", hashlib.sha256(client).hexdigest()[:16])
-        index.write_text(shell, encoding="utf-8")
-        shutil.copyfile(index, stage / "methodology.html")
-        (stage / "live-updates.js").write_bytes(client)
-        (stage / ".nojekyll").touch()
+        index = write_page(stage)
         summary = {
             "generated_at": generated_at,
             "release_at": iso_time(release_at),
@@ -251,8 +279,14 @@ async def build():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--page-only", action="store_true", help="refresh the page in dist/ without fetching rankings")
+    options = parser.parse_args()
     try:
-        asyncio.run(build())
+        if options.page_only:
+            refresh_page()
+        else:
+            asyncio.run(build())
     except Exception as error:
         report_progress(f"Build failed: {type(error).__name__}: {error}", "error")
         raise
