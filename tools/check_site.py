@@ -12,7 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = "site/template.html"
 STYLE = "site/assets/site.css"
-SCRIPTS = ["site/assets/site.js", "site/live-updates.js"]
+SCRIPTS = ["site/live-updates.js", *(f"site/assets/{name}.js" for name in ("site", "tracks", "how", "rules", "road3d", "road-flat", "car3d", "car-pictures"))]
 METHOD = "power_rankings/METHODOLOGY.md"
 
 WRITING = {
@@ -37,8 +37,11 @@ NAMES_WITH_NUMBERS = r"Best 6|Best 15|Top 5s"
 
 
 class VisibleText(HTMLParser):
-    """Collect what visitors read, with line numbers. Row counts in menus are controls, so options are skipped."""
-    SKIP = {"script", "style", "svg", "option", "title"}
+    """Collect what visitors read, with line numbers. Row counts in menus are controls, so options are skipped.
+
+    The intro is skipped too: its numbers are about older rankings. So are the formulas, where only fixed parts are typed.
+    """
+    SKIP = {"script", "style", "svg", "option", "title", "dl"}
 
     def __init__(self):
         super().__init__()
@@ -46,7 +49,7 @@ class VisibleText(HTMLParser):
         self.found = []
 
     def handle_starttag(self, tag, attrs):
-        if tag in self.SKIP:
+        if tag in self.SKIP or self.inside and tag == "div" or ("class", "intro") in attrs:
             self.inside.append(tag)
         for name, value in attrs:
             if name in ("title", "placeholder", "aria-label") and value:

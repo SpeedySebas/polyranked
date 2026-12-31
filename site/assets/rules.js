@@ -43,14 +43,18 @@ const PolyRules = (function () {
     const best15 = scores => bestOf(scores, RULES.best15Slots, RULES.best15Keep);
 
     // PolyTrack stores a car as 16 bytes: version, pattern, rims, exhaust, then four colors, blue byte first.
-    const NO_PAINT = { body: '#555555', stripe: '#555555', frame: '#555555', rims: '#555555' };
+    const NO_PAINT = { body: '#555555', stripe: '#555555', frame: '#555555', rims: '#555555', pattern: 0 };
     const paint = carStyle => {
         if (!/^[A-Za-z0-9_-]{22}$/.test(carStyle || '')) return NO_PAINT;
         const bytes = Array.from(atob(carStyle.replace(/-/g, '+').replace(/_/g, '/')), char => char.charCodeAt(0));
         if (bytes[0] !== 0) return NO_PAINT;
         const color = start => '#' + [bytes[start + 2], bytes[start + 1], bytes[start]].map(value => value.toString(16).padStart(2, '0')).join('');
-        return { body: color(4), stripe: color(7), frame: color(10), rims: color(13) };
+        return { body: color(4), stripe: color(7), frame: color(10), rims: color(13), pattern: bytes[1] };
     };
+
+    // PolyTrack's daylight brightens paint: #ff8e00 looks yellow in the game. The flat car drawings use this. car3d.js has real lights.
+    const DAYLIGHT = [1.27, 1.49, 1.75];
+    const inDaylight = color => '#' + DAYLIGHT.map((light, index) => Math.min(255, Math.round(parseInt(color.slice(1 + index * 2, 3 + index * 2), 16) * light)).toString(16).padStart(2, '0')).join('');
 
     // Distances are measured back from the finish and sorted. Every car takes the lane with the most open road.
     const packLanes = (distances, carLength, gap) => {
@@ -67,13 +71,37 @@ const PolyRules = (function () {
         }
     };
 
+    // Most players don't have a share link. Two players called Anonymous can have the
+    // same tracks and rounded rating, so compare paint and actual places as well.
+    function matchPlayer(player, players) {
+        if (player.i) return players.find(other => other.i === player.i);
+        const tracks = new Map(player.trk.map(run => [run.t, run.r]));
+        const matches = [];
+        for (const other of players) {
+            if (other.u !== player.u) continue;
+            const shared = other.trk.filter(run => tracks.has(run.t));
+            if (!shared.length) continue;
+            matches.push({
+                other, overlap: shared.length / Math.max(tracks.size, other.trk.length),
+                samePaint: Boolean(player.k && player.k === other.k),
+                places: shared.filter(run => tracks.get(run.t) === run.r).length,
+                distance: Math.abs(other.g - player.g),
+            });
+        }
+        const compare = (a, b) => b.overlap - a.overlap || b.samePaint - a.samePaint ||
+            b.places - a.places || a.distance - b.distance;
+        const [first, second] = matches.sort(compare);
+        if (second && compare(first, second) === 0) return;  // don't guess between indistinguishable names
+        return first?.other;
+    }
+
     const ordinal = number => {
         const tens = number % 100;
         const ending = tens > 10 && tens < 14 ? 'th' : { 1: 'st', 2: 'nd', 3: 'rd' }[number % 10] || 'th';
         return number.toLocaleString('en-US') + ending;
     };
 
-    return { RULES, NO_PAINT, trackWeight, pointsFor, slotShare, best6, best15, paint, packLanes, ordinal };
+    return { RULES, NO_PAINT, DAYLIGHT, trackWeight, pointsFor, slotShare, best6, best15, paint, inDaylight, packLanes, matchPlayer, ordinal };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = PolyRules;

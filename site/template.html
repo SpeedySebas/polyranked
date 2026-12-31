@@ -51,6 +51,8 @@
     <p id="loading-state" class="wrap wait" role="status">Loading the latest rankings…</p>
     <noscript><p class="wrap wait">The rankings need JavaScript to load.</p></noscript>
 
+    <p id="lost" class="wrap lost" role="status" hidden></p>
+
     <section data-section="rankings" class="needs-data">
         <div class="headline wrap">
             <h1 id="headline"></h1>
@@ -60,28 +62,28 @@
                     <button data-mode="Fullspeed" aria-pressed="false"><span>Fullspeed</span></button>
                     <button data-mode="Technical" aria-pressed="false"><span>Technical</span></button>
                 </div>
-                <p class="countdown" id="update-countdown" role="timer" aria-live="off">Checking for the next update…</p>
             </div>
         </div>
 
         <div class="road" id="road">
-            <svg id="road-art"></svg>
             <ol class="cars" id="cars" aria-label="The top players, parked at their rating"></ol>
         </div>
-        <p class="road-rest"><svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true"><path d="M0 6l9-6v4h17v4H9v4z" fill="#fff"/></svg> <span id="road-rest"></span></p>
+        <div class="road-foot wrap">
+            <p class="road-rest"><svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true"><path d="M0 6l9-6v4h17v4H9v4z" fill="#fff"/></svg> <span id="road-rest"></span></p>
+            <p class="countdown" id="update-countdown" role="timer" aria-live="off">Checking for the next update…</p>
+        </div>
 
         <div class="wrap">
-            <div class="sheet" id="table">
+            <div id="table">
                 <div class="controls">
-                    <input type="search" id="search" placeholder="Find a player" aria-label="Find a player" autocomplete="off" spellcheck="false">
-                    <select id="type-filter" aria-label="Which players">
+                    <label class="field grow"><input type="search" id="search" placeholder="Find a player" aria-label="Find a player" autocomplete="off" spellcheck="false"></label>
+                    <label class="field pick"><select id="type-filter" aria-label="Which players">
                         <option value="ALL" data-name="Everyone">Everyone</option>
                         <option value="Main Specialist" data-name="Mostly official tracks">Mostly official tracks</option>
                         <option value="Community Specialist" data-name="Mostly community tracks">Mostly community tracks</option>
                         <option value="All Rounder" data-name="A mix of both">A mix of both</option>
-                    </select>
-                    <label><input type="checkbox" id="records-only"> WR holders only</label>
-                    <label class="phone-only">Sort by
+                    </select></label>
+                    <label class="field pick narrow-only">Sort by
                         <select id="sort-menu">
                             <option value="rank-up">Rank</option>
                             <option value="rating-down">Rating</option>
@@ -93,52 +95,136 @@
                             <option value="name-up">Name</option>
                         </select>
                     </label>
+                    <label class="tick"><input type="checkbox" id="records-only"> WR holders only</label>
                 </div>
-                <div class="table-scroll">
-                    <table class="board" id="board">
-                        <thead>
-                            <tr>
-                                <th><button data-sort="rank">Rank</button></th>
-                                <th class="left"><button data-sort="name">Player</button></th>
-                                <th><button data-sort="rating">Rating</button></th>
-                                <th class="wide plain" title="Points behind first place">Behind</th>
-                                <th class="wide"><button data-sort="best6" title="Average of their six best tracks">Best 6</button></th>
-                                <th class="wide"><button data-sort="best15" title="Average of their fifteen best tracks">Best 15</button></th>
-                                <th><button data-sort="records" title="World records">WRs</button></th>
-                                <th class="narrow"><button data-sort="top5" title="Tracks where they're in the top five">Top 5s</button></th>
-                                <th class="narrow"><button data-sort="tracks" title="Tracks they're ranked on">Tracks</button></th>
-                            </tr>
-                        </thead>
-                        <tbody id="board-rows"></tbody>
-                    </table>
-                </div>
-                <div class="pages">
+                <table class="board" id="board" role="table">
+                    <thead role="rowgroup">
+                        <tr role="row">
+                            <th role="columnheader" class="rank"><button data-sort="rank">Rank</button></th>
+                            <th role="columnheader" class="player"><button data-sort="name">Player</button></th>
+                            <th role="columnheader" class="rating"><button data-sort="rating">Rating</button></th>
+                            <th role="columnheader" class="behind" title="Points behind first place">Behind</th>
+                            <th role="columnheader" class="best6"><button data-sort="best6" title="Average of their six best tracks. The small number is their place on it.">Best 6</button></th>
+                            <th role="columnheader" class="best15"><button data-sort="best15" title="Average of their fifteen best tracks. The small number is their place on it.">Best 15</button></th>
+                            <th role="columnheader" class="records"><button data-sort="records" title="World records">WRs</button></th>
+                            <th role="columnheader" class="top5"><button data-sort="top5" title="Tracks where they're in the top five">Top 5s</button></th>
+                            <th role="columnheader" class="tracks"><button data-sort="tracks" title="Tracks they're ranked on">Tracks</button></th>
+                        </tr>
+                    </thead>
+                    <tbody id="board-rows" role="rowgroup"></tbody>
+                </table>
+                <nav class="pages" id="page-nav" aria-label="Table pages"></nav>
+                <div class="pages-foot">
                     <p id="page-info"></p>
-                    <nav id="page-nav" aria-label="Table pages"></nav>
-                    <label>Rows
-                        <select id="row-count">
-                            <option>50</option>
-                            <option>100</option>
-                            <option>250</option>
-                        </select>
-                    </label>
+                    <label id="page-jump-label">Go to page <span class="field small"><input type="number" id="page-jump" min="1"></span></label>
+                    <label>Rows <span class="field pick small"><select id="row-count">
+                        <option>50</option>
+                        <option>100</option>
+                        <option>250</option>
+                    </select></span></label>
                 </div>
             </div>
-            <p id="lost-player" hidden>That player isn't in the rankings right now.</p>
         </div>
     </section>
 
-    <section data-section="tracks" hidden>
-        <p class="wrap wait">The Tracks page comes next.</p>
+    <section data-section="tracks" class="needs-data wrap" hidden>
+        <div class="headline">
+            <h1 id="tracks-headline"></h1>
+            <div class="modes" id="track-sorts" role="group" aria-label="Sort the tracks">
+                <button data-sort="busy" aria-pressed="true"><span>Busiest</span></button>
+                <button data-sort="record" aria-pressed="false"><span>Biggest lead</span></button>
+                <button data-sort="name" aria-pressed="false"><span>A to Z</span></button>
+            </div>
+        </div>
+        <div class="controls">
+            <label class="field grow"><input type="search" id="track-search" placeholder="Find a track" aria-label="Find a track" autocomplete="off" spellcheck="false"></label>
+            <label class="field pick"><select id="track-group" aria-label="Which tracks">
+                <option value="ALL" data-name="All tracks">All tracks</option>
+                <option value="official" data-name="Official">Official</option>
+                <option value="community" data-name="Community">Community</option>
+            </select></label>
+            <label class="field pick"><select id="track-type" aria-label="Type of track"></select></label>
+            <label class="tick" hidden><input type="checkbox" id="track-tas"> Count TAS runs</label>
+        </div>
+        <p id="track-note" class="track-note" hidden>How far each record is ahead of the average of the track's top <span data-n="field"></span>, counted in standard deviations. Plain seconds would always favor long tracks.</p>
+        <ol class="wall" id="wall"></ol>
+        <p id="wall-empty" class="track-note" hidden>No track matches that. Check the spelling, or clear a filter.</p>
     </section>
 
-    <section data-section="how" hidden>
-        <p class="wrap wait">The How it works page comes next.</p>
+    <!-- Plain words live here so they're easy to edit. how.js fills in each data-n number from the live rankings or the scoring rules. -->
+    <section data-section="how" class="needs-data wrap how" hidden>
+        <div class="intro">
+            <h1>Hi, I'm SpeedySebas.</h1>
+            <canvas id="author-car" class="player-car" aria-hidden="true" hidden></canvas>
+            <p>I made this ranking system because I wanted to separate a player's skill from their playtime. I also wanted to combine the main tracks and the community tracks into one leaderboard.</p>
+            <p>The first leaderboards ranked players by their combined time on all of the tracks. The problem was that you had to finish every track to be ranked, and it's a lot harder to shave time off some tracks than others.</p>
+            <p>The next ones gave you 100/√x points for rank x on a track. That was a great improvement. For the first time, you could be ranked without playing every track. It also rewarded how much harder it gets to climb the ranks the higher up you already are.</p>
+            <p>But you could still farm points. Someone willing to play every track and average lower placements could still outscore someone who only played <span data-n="fifteen"></span> tracks and placed very highly on them. Main and community tracks were still ranked separately, too. I think it works great as an achievement leaderboard, but not so much as a leaderboard of skill.</p>
+            <p>That's why I created the power rankings. Only your best results count, whether they're on main or community tracks. Once you've filled all <span data-n="fifteen"></span> spots, a new track only helps if you beat one of those scores.</p>
+            <p>That makes the rankings intentionally hard to climb. You can grind every track in the game, but to move up a lot, you'll have to get better at PolyTrack.</p>
+        </div>
+
+        <h2>Where do the times come from?</h2>
+        <p>About every five minutes, this site reads the top <span data-n="list"></span> times on each of the <span data-n="tracks"></span> tracks. That includes <span data-n="official"></span> official tracks and <span data-n="community"></span> from the community.</p>
+        <p>Names starting with [TAS] and banned accounts get filtered out. The site also checks the ghosts in each track's top <span data-n="field"></span> for copies and automatically bans accounts caught copying someone else's run. Alts I know about count as one person, and I keep their fastest time on each track.</p>
+        <p>Your place on a track is your place among everyone who's left. If you're on any of those lists, you're ranked.</p>
+
+        <h2>What's a place worth?</h2>
+        <p>Every time earns points for its place on the track, and busier tracks pay more. Drag the car to see how fast it drops off.</p>
+        <div class="toy ramp" id="toy-points">
+            <div class="toy-top"><p class="toy-line" id="points-line"></p><label class="field pick"><select id="toy-track" aria-label="Track"></select></label></div>
+            <svg class="steps" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path class="stairs"/><rect class="here"/></svg>
+            <div class="lane"><span class="lane-marks" aria-hidden="true"></span><span class="lane-car"><canvas aria-hidden="true"></canvas></span><input type="range" min="1" value="3"></div>
+        </div>
+
+        <h2>How do points turn into a rating?</h2>
+        <p>Only your best tracks count. Your Best 6 is the average of your six highest scores. The top one counts the most, and each one after it counts <span data-n="drop6"></span> less than the one before. Best 15 does the same with fifteen scores and <span data-n="drop15"></span>. Only have four tracks? Then the empty slots count as zero.</p>
+        <p>Both are then compared with everyone who has times on at least <span data-n="minimum"></span> tracks. The average of that group is a rating of <span data-n="average"></span>. Best 6 makes up <span data-n="share6"></span> of your rating and Best 15 the other <span data-n="share15"></span>.</p>
+        <div class="toy" id="toy-rating">
+            <div class="toy-top"><p class="toy-line" id="rating-line"></p><label class="field"><input type="search" id="toy-player" value="SpeedySebas" aria-label="Whose rating" autocomplete="off" spellcheck="false"></label></div>
+            <div id="rating-toy-body">
+                <p class="toy-note">Each block is a track, as tall as its points and as wide as its share of the average. The line is where they'd level out.</p>
+                <div class="level-box" id="blocks-6"></div>
+                <p id="line-6"></p>
+                <div class="level-box" id="blocks-15"></div>
+                <p id="line-15"></p>
+                <p class="sum" id="line-sum"></p>
+            </div>
+        </div>
+        <p>Fullspeed and Technical ratings use the same math on their own tracks, <span data-n="fullspeed"></span> and <span data-n="technical"></span> of them.</p>
+
+        <h2>Is <span data-n="average"></span> good?</h2>
+        <p>Yes. Only <span data-n="good"></span> of <span data-n="players"></span> players have a rating of <span data-n="average"></span> or more.</p>
+        <div class="toy ramp" id="toy-ratings">
+            <div class="toy-top"><p class="toy-line" id="ratings-line"></p></div>
+            <svg class="steps" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><path class="stairs"/><rect class="here"/></svg>
+            <div class="lane"><span class="lane-marks" aria-hidden="true"></span><span class="lane-car"><canvas aria-hidden="true"></canvas></span><input type="range" min="1" value="1"></div>
+        </div>
+
+        <h2>Can second place beat a world record?</h2>
+        <p><span data-n="verdict"></span> Second on <span data-n="busiest"></span>, the busiest track, is worth <span data-n="second"></span> points. A record on <span data-n="quietest"></span>, the quietest one, is worth <span data-n="record"></span>.</p>
+
+        <h2>Why did my rating change when I didn't play?</h2>
+        <p>Someone probably beat one of your times, which drops you a place on that track. The average you're compared with also moves a little as other people play.</p>
+
+        <h2>What does this get wrong?</h2>
+        <p>It only sees your place, so winning by a thousandth of a second and winning by two seconds are worth the same. More players doesn't always mean a harder track. And if you have an alt I don't know about, it shows up as someone else.</p>
+        <p>I've thought about tracking each track's difficulty using the skill level of the players who have played it, but surprisingly that didn't work as well as just using the number of players on it. Track weights and player ratings end up feeding into each other, so a niche track that a few top players grind can boost both itself and their scores. Counting players isn't perfect, but it's much harder for a small group of strong regulars to throw it off.</p>
+
+        <h2>The formulas</h2>
+        <dl class="formulas">
+            <dt>Track weight</dt><dd>1 + <span data-n="slope"></span> × log₁₀(players ÷ <span data-n="normal"></span>), kept between <span data-n="low"></span> and <span data-n="high"></span></dd>
+            <dt>Points</dt><dd>weight × 100 ÷ (1 + <span data-n="fall"></span> × ln(place)), then × <span data-n="bonus"></span> for first place</dd>
+            <dt>Best 6</dt><dd>average of your top <span data-n="six"></span> scores, weighted 1, <span data-n="keep6"></span>, <span data-n="keep6"></span>² and so on</dd>
+            <dt>Best 15</dt><dd>average of your top <span data-n="fifteen"></span> scores, weighted 1, <span data-n="keep15"></span>, <span data-n="keep15"></span>² and so on</dd>
+            <dt>Rating</dt><dd><span data-n="average"></span> + <span data-n="spread"></span> × (<span data-n="part6"></span> × Best 6 z-score + <span data-n="part15"></span> × Best 15 z-score)</dd>
+        </dl>
+        <p>A z-score is how many standard deviations you are above the average of players with <span data-n="minimum"></span> or more tracks. On the old version of this site, Rating was called GSI, Best 6 was PQI and Best 15 was VDI.</p>
     </section>
 </main>
 
-<dialog class="player-sheet" id="player-sheet" aria-labelledby="player-name">
-    <div id="player-content"></div>
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-name">
+    <div id="sheet-content"></div>
 </dialog>
 
 <footer class="foot wrap">
@@ -159,6 +245,8 @@
 <script src="assets/track-maps.js?v=ASSET_VERSION"></script>
 <script src="assets/rules.js?v=ASSET_VERSION"></script>
 <script src="assets/site.js?v=ASSET_VERSION"></script>
+<script src="assets/tracks.js?v=ASSET_VERSION"></script>
+<script src="assets/how.js?v=ASSET_VERSION"></script>
 <script src="live-updates.js?v=LIVE_CLIENT_VERSION"></script>
 </body>
 </html>

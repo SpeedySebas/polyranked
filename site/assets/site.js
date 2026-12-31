@@ -1,7 +1,7 @@
 // Page code for PolyRanked. The data constants live in the page shell and live-updates.js fills them.
 'use strict';
 
-const { RULES, paint, packLanes, ordinal } = PolyRules;
+const { RULES, paint, inDaylight, packLanes, pointsFor, slotShare, ordinal } = PolyRules;
 const $ = selector => document.querySelector(selector);
 const whole = number => Math.round(number).toLocaleString('en-US');
 const plural = (count, one, many = one + 's') => `${count.toLocaleString('en-US')} ${count === 1 ? one : many}`;
@@ -19,6 +19,14 @@ let boards = {};
 let shown = [];
 let page = 'rankings';
 
+// Redraws part of the page and puts the keyboard focus back on the link or button that had it.
+function redraw(box, draw) {
+    const at = box.contains(document.activeElement) ? document.activeElement : null;
+    const same = at?.id ? `#${at.id}` : at?.hash?.includes('/') ? `a[href="${at.getAttribute('href')}"]` : '';
+    draw();
+    if (same && !box.contains(document.activeElement)) box.querySelector(same)?.focus({ preventScroll: true });
+}
+
 /* ---------- Data ---------- */
 
 // Everyone ranked in one mode, with their place on Best 6 and Best 15. Equal scores share a place.
@@ -35,120 +43,41 @@ function boardFor(mode) {
     return boards[mode] = rows.sort((a, b) => a.stats[RANK] - b.stats[RANK]);
 }
 
-const carArt = (player, width) => {
-    const colors = paint(player.k);
-    return `<svg class="car-art" width="${width}" height="${Math.round(width * 30 / 56)}" viewBox="0 0 56 30" aria-hidden="true" style="--body:${colors.body};--stripe:${colors.stripe};--frame:${colors.frame};--rims:${colors.rims}"><use href="#car"/></svg>`;
-};
+const carArt = (colors, width) => `<svg class="car-art" width="${width}" height="${Math.round(width * 30 / 56)}" viewBox="0 0 56 30" aria-hidden="true" style="${['body', 'stripe', 'frame', 'rims'].map(part => `--${part}:${inDaylight(colors[part])}`).join(';')}"><use href="#car"/></svg>`;
 
 // Players with five or more tracks have an ID and a link that lasts. Everyone else opens by row.
 const playerLink = player => player.i ? `#player/${player.i}` : '#player';
 
 /* ---------- The road ---------- */
 
-const LANE = 27;
-const CAR = 44;
-const LANE_ORDER = { 2: [0, 1], 3: [1, 0, 2], 4: [1, 3, 0, 2], 5: [2, 0, 4, 1, 3], 6: [2, 5, 1, 4, 0, 3], 7: [3, 1, 5, 0, 4, 2, 6], 8: [3, 6, 1, 4, 7, 0, 5, 2], 9: [4, 1, 7, 3, 6, 0, 8, 2, 5] };
+// 'road3d' is the 3D track. Change this to 'road-flat' to bring back the flat road.
+const ROAD = 'road3d';
+let road = null;
+
+async function openRoad(kind) {
+    const { createRoad } = await import(`./${kind}.js?v=ASSET_VERSION`);
+    road = await createRoad({
+        stage: $('#road'), list: $('#cars'), packLanes, carArt, still: stillMotion,
+        keepClear: () => ['.logo', '.nav', '#headline', '#modes'].map(part => $(part).getBoundingClientRect()),
+    });
+    // The picture can disappear, for example when a phone runs out of graphics memory.
+    road.lost.then(() => { road.remove(); road = null; useFlatRoad(); });
+    if (PLAYERS.length && page === 'rankings') renderRoad();
+}
+const useFlatRoad = () => openRoad('road-flat');
 
 function renderRoad(animate = true) {
-    const road = $('#road'), list = $('#cars');
-    const board = boardFor(view.mode);
-    const upright = road.clientWidth < 700;
-    const rows = board.slice(0, upright ? 10 : 30);
-    if (!rows.length || !road.clientWidth) return;
-
-    // Distances run back from the finish, where the leader's nose is. One scale for everyone, so the gaps are real.
-    const length = upright ? 540 : road.clientWidth;
-    const beyond = upright ? 34 : 64;
-    const behind = upright ? 40 : 70;
-    const lead = rows[0].stats[RATING];
-    const scale = (length - beyond - behind - CAR) / Math.max(1, lead - rows.at(-1).stats[RATING]);
-    const distances = rows.map(row => (lead - row.stats[RATING]) * scale);
-    const { count, lanes } = packLanes(distances, CAR, 5);
-    const order = LANE_ORDER[count] || lanes.map((_, index) => index);
-    const edge = 6, kerb = 4, paintStrip = upright ? 54 : 30;
-    const across = edge * 2 + kerb * 2 + count * LANE + paintStrip + 6;
-    const laneTop = lane => edge + kerb + 4 + (upright ? paintStrip : 0) + lane * LANE;
-
-    road.classList.toggle('upright', upright);
-    road.classList.toggle('still', !animate);
-    road.style.height = `${upright ? length : across}px`;
-    road.style.setProperty('--name-room', `${road.clientWidth - across - 54}px`);
-
-    // Fixed parts: asphalt, kerbs, checkpoint lines and the finish.
-    const width = upright ? across : length, height = upright ? length : across;
-    const rect = (along, side, long, wide, fill) => upright
-        ? `<rect x="${side}" y="${along}" width="${wide}" height="${long}" fill="${fill}"/>`
-        : `<rect x="${length - along - long}" y="${side}" width="${long}" height="${wide}" fill="${fill}"/>`;
-    const stripe = (side, color, dash = '') => upright
-        ? `<path d="M${side} 0V${length}" stroke="${color}" stroke-width="${kerb}" ${dash}/>`
-        : `<path d="M0 ${side}H${length}" stroke="${color}" stroke-width="${kerb}" ${dash}/>`;
-    let art = rect(0, 0, length, across, 'var(--asphalt)') + rect(0, 0, length, edge, 'var(--edge)') + rect(0, across - edge, length, edge, 'var(--edge)');
-    for (const side of [edge + kerb / 2, across - edge - kerb / 2]) art += stripe(side, '#fff') + stripe(side, 'var(--kerb)', 'stroke-dasharray="12 12"');
-    const inner = across - 2 * (edge + kerb);
-    for (let mark = Math.ceil(rows.at(-1).stats[RATING] / 500) * 500; mark < lead - 20; mark += 500) {
-        const along = beyond + (lead - mark) * scale;
-        art += rect(along, edge + kerb, 4, inner, 'var(--checkpoint)');
-        const side = along - beyond < 76 ? 'x="' + (length - along - 12) + '" text-anchor="end"' : 'x="' + (length - along + 8) + '"';
-        art += upright ? `<text x="${edge + kerb + 6}" y="${along + 22}">${whole(mark)}</text>`
-            : `<text ${side} y="${across - edge - kerb - 10}">${whole(mark)}</text>`;
-    }
-    const square = 9;
-    for (let side = 0; side * square < inner; side++) for (let step = 0; step < 2; step++) {
-        art += rect(beyond - 4 - (step + 1) * square, edge + kerb + side * square, square, Math.min(square, inner - side * square), (side + step) % 2 ? '#fff' : 'var(--edge)');
-    }
-
-    // Cars. Existing ones drive to their new spot; new ones come in from the back of the road.
-    const old = new Map([...list.children].map(item => [item.dataset.key, item]));
-    let labelEnd = -Infinity;
-    rows.forEach((row, index) => {
-        const { player } = row;
-        const key = player.i || player.u;
-        const lane = laneTop(order[lanes[index]]);
-        const across0 = lane + (LANE - Math.round(CAR * 30 / 56)) / 2;
-        const along = beyond + distances[index];
-        const at = upright ? `translate(${across0 + CAR * 30 / 56}px, ${along}px)` : `translate(${length - along - CAR}px, ${across0}px)`;
-        let item = old.get(key);
-        old.delete(key);
-        if (!item) {
-            item = document.createElement('li');
-            item.dataset.key = key;
-            item.innerHTML = '<a class="car"></a>';
-            item.firstChild.style.transform = upright ? `translate(${across0 + CAR * 30 / 56}px, ${length + 60}px)` : `translate(${-CAR - 40}px, ${across0}px)`;
-        }
-        if (list.children[index] !== item) list.insertBefore(item, list.children[index] || null);
-        const link = item.firstChild;
-        link.href = playerLink(player);
-        link.dataset.rank = player.r;
-        link.setAttribute('aria-label', `${player.u}, ${ordinal(row.stats[RANK])}, rating ${whole(row.stats[RATING])}`);
-        link.innerHTML = carArt(player, CAR) + `<span class="car-name"><b>${row.stats[RANK]}</b> ${nameHtml(player)}</span>`;
-        const label = link.lastChild;
-        if (upright) {
-            // Names sit beside the road, spaced so they can be read and tapped, each tied to its car by a line.
-            link.firstChild.style.cssText += ';transform-origin:0 0;transform:rotate(-90deg) translate(-44px, -24px)';
-            const top = Math.max(along + CAR / 2 - 13, labelEnd);
-            labelEnd = top + 28;
-            label.style.left = `${across + 20 - (across0 + CAR * 30 / 56)}px`;
-            label.style.top = `${top - along}px`;
-            art += `<path d="M${across + 1} ${along + CAR / 2}L${across + 15} ${top + 13}" stroke="#fff" fill="none"/>`;
-        }
-        link.dataset.at = at;
-    });
-    for (const item of old.values()) item.remove();
-    $('#road-art').outerHTML = `<svg class="road-art" id="road-art" width="${upright ? across + 16 : width}" height="${height}" aria-hidden="true">${art}</svg>`;
-
-    if (!upright) {
-        // A name is printed behind its car when nothing in that lane is in the way.
-        const cars = [...list.children].map(item => item.firstChild);
-        cars.forEach((link, index) => {
-            const label = link.lastChild;
-            const next = lanes.indexOf(lanes[index], index + 1);
-            const room = (next < 0 ? length - beyond - 8 : distances[next]) - distances[index] - CAR;
-            label.classList.toggle('tight', label.offsetWidth > room);
-        });
-    }
-    void list.offsetWidth;
-    for (const item of list.children) item.firstChild.style.transform = item.firstChild.dataset.at;
-    $('#road-rest').textContent = `${plural(board.length - rows.length, 'more player')} back that way`;
+    const board = boardFor(view.mode), stage = $('#road');
+    if (!road || !board.length || !stage.clientWidth) return;
+    // The 3D scene reaches up behind the headline. This is how much of it the text covers.
+    const text = stage.clientWidth < 700 ? 0 : $('.headline').getBoundingClientRect().bottom + scrollY;
+    stage.style.setProperty('--text-height', `${Math.round(text)}px`);
+    redraw($('#cars'), () => road.show(board.slice(0, 30).map(({ player, stats }) => ({
+        key: player.i || `row-${player.r}`, player: player.r, rating: stats[RATING], paint: paint(player.k), href: playerLink(player),
+        tag: `<b>${stats[RANK]}</b> ${nameHtml(player)}`, spoken: `${player.u}, ${ordinal(stats[RANK])}, rating ${whole(stats[RATING])}`,
+    })), animate && !stillMotion.matches));
+    const shown = $('#cars').children.length;
+    $('#road-rest').textContent = `${plural(board.length - shown, 'more player')} back that way`;
 }
 
 function renderHeadline() {
@@ -191,55 +120,98 @@ function applyFiltersAndSort(resetPage = true) {
     renderTable();
 }
 
-function renderTable() {
-    const start = (view.page - 1) * view.rows;
-    const rows = shown.slice(start, start + view.rows);
-    const lead = Math.round(boardFor(view.mode)[0]?.stats[RATING] ?? 0);
-    const count = number => number ? number.toLocaleString('en-US') : '<span class="zero">0</span>';
-    const focused = document.activeElement?.closest('#board-rows a[href*="/"]')?.getAttribute('href');
-    $('#board-rows').innerHTML = rows.map(({ player, stats, place6, place15 }) => {
-        const behind = lead - Math.round(stats[RATING]);
-        return `<tr>
-            <td>${stats[RANK].toLocaleString('en-US')}</td>
-            <td class="left player"><a href="${playerLink(player)}" data-rank="${player.r}">${player.k ? carArt(player, 30) : '<svg width="30" height="16" aria-hidden="true"></svg>'}${nameHtml(player)}</a></td>
-            <td class="rating">${whole(stats[RATING])}</td>
-            <td class="wide">${behind ? whole(behind) : ''}</td>
-            <td class="wide">${stats[BEST6].toFixed(1)}<small>${place6.toLocaleString('en-US')}</small></td>
-            <td class="wide">${stats[BEST15].toFixed(1)}<small>${place15.toLocaleString('en-US')}</small></td>
-            <td>${count(stats[RECORDS])}</td>
-            <td class="narrow">${count(stats[TOP5])}</td>
-            <td class="narrow">${stats[TRACKS]}</td>
-        </tr>`;
-    }).join('') || '<tr><td class="none" colspan="9">Nobody matches that. Check the spelling, or clear a filter.</td></tr>';
+// The bar behind each row compares players on whatever the table is sorted by.
+const MEASURES = { best6: BEST6, best15: BEST15, records: RECORDS, top5: TOP5, tracks: TRACKS };
 
-    if (focused) $(`#board-rows a[href="${focused}"]`)?.focus();
+const cell = (name, html) => `<td role="cell" class="${name}">${html}</td>`;
+const driverHtml = player => `<span class="tile" data-paint="${escapeHtml(player.k)}"></span><a href="${playerLink(player)}" data-rank="${player.r}">${nameHtml(player)}</a>`;
+
+function renderTable() {
+    const start = (view.page - 1) * view.rows, rows = shown.slice(start, start + view.rows);
+    const board = boardFor(view.mode), { by, up } = view.sort;
+    const lead = Math.round(board[0]?.stats[RATING] ?? 0);
+    const measure = MEASURES[by] ?? RATING;
+    const longest = board.reduce((most, row) => Math.max(most, row.stats[measure]), 1);
+    // The first three rows are bigger, as long as the list is a ranking and nothing is filtered out.
+    const podium = !start && shown.length === board.length && by !== 'name' && up === (by === 'rank');
+    const count = number => number ? number.toLocaleString('en-US') : '<span class="zero">0</span>';
+    $('#board').dataset.by = measure === RATING ? 'rating' : by;
+    $('#board').classList.toggle('long', rows.some(row => row.stats[RANK] >= 1000));
+    const rowHtml = ({ player, stats, place6, place15 }, index) => {
+        const behind = lead - Math.round(stats[RATING]), big = podium && index < 3;
+        return `<tr role="row" class="${big ? index ? 'big' : 'big first' : ''}" style="--share:${Math.max(0, stats[measure] / longest).toFixed(4)}">`
+            + cell(stats[RANK] < 1000 ? 'rank' : 'rank long', `<span class="bar"></span>${stats[RANK].toLocaleString('en-US')}`)
+            + cell('player', driverHtml(player))
+            + cell('rating', whole(stats[RATING]))
+            + cell('behind', behind ? whole(behind) : '')
+            + cell('best6', `${stats[BEST6].toFixed(1)}<small>${place6.toLocaleString('en-US')}</small>`)
+            + cell('best15', `${stats[BEST15].toFixed(1)}<small>${place15.toLocaleString('en-US')}</small>`)
+            + cell('records', count(stats[RECORDS]))
+            + cell('top5', count(stats[TOP5]))
+            + cell('tracks', stats[TRACKS])
+            + '</tr>';
+    };
+    redraw($('#board-rows'), () => { $('#board-rows').innerHTML = rows.map(rowHtml).join('') || '<tr role="row"><td role="cell" class="none">Nobody matches that. Check the spelling, or clear a filter.</td></tr>'; });
+    paintTiles($('#board-rows'));
 
     for (const button of document.querySelectorAll('#board thead button')) {
-        const active = button.dataset.sort === view.sort.by;
         const header = button.closest('th');
-        if (active) header.setAttribute('aria-sort', view.sort.up ? 'ascending' : 'descending'); else header.removeAttribute('aria-sort');
+        if (button.dataset.sort === by) header.setAttribute('aria-sort', up ? 'ascending' : 'descending'); else header.removeAttribute('aria-sort');
     }
-    $('#sort-menu').value = `${view.sort.by}-${view.sort.up ? 'up' : 'down'}`;
+    // Headers can reverse the order. Keep that choice visible when the window gets narrower.
+    const menu = $('#sort-menu');
+    menu.querySelector('[data-reversed]')?.remove();
+    const choice = `${by}-${up ? 'up' : 'down'}`;
+    menu.value = choice;
+    if (!menu.value) {
+        const label = menu.querySelector(`[value^="${by}-"]`).textContent;
+        const option = new Option(`${label} (reversed)`, choice, false, true);
+        option.dataset.reversed = '';
+        menu.add(option);
+    }
     renderPagination(start, rows.length);
+}
+
+// Each row gets a picture of its player's car. Older snapshots have no paint, so use a grey car.
+let pictures = null;
+const picturesReady = import('./car-pictures.js?v=ASSET_VERSION').then(module => { pictures = module; }, () => { pictures = {}; }).then(() => paintTiles(document));
+function paintTiles(place) {
+    if (!pictures) return;
+    // Measure every tile before changing any, so the browser only lays the table out once.
+    const sharp = Math.min(2, devicePixelRatio), tiles = [...place.querySelectorAll('.tile:empty')].map(tile => [tile, tile.clientWidth * sharp]);
+    const jobs = [];
+    for (const [tile, width] of tiles) {
+        if (!width) continue;     // on a hidden page
+        if (!tile.dataset.paint) {
+            tile.innerHTML = carArt(paint(), 64);
+            continue;
+        }
+        const canvas = document.createElement('canvas');
+        Object.assign(canvas, { width: Math.round(width), height: Math.round(width * 0.64) });
+        tile.append(canvas);
+        jobs.push({ canvas, paint: paint(tile.dataset.paint) });
+    }
+    try { pictures.takePictures(jobs); }
+    catch { for (const { canvas, paint } of jobs) canvas.outerHTML = carArt(paint, 64); }
 }
 
 function renderPagination(start, count) {
     const pages = Math.ceil(shown.length / view.rows);
     $('#page-info').textContent = count ? `${(start + 1).toLocaleString('en-US')} to ${(start + count).toLocaleString('en-US')} of ${plural(shown.length, 'player')}` : '0 players';
     const nav = $('#page-nav');
-    nav.hidden = pages <= 1;
+    nav.hidden = $('#page-jump-label').hidden = pages <= 1;
     if (pages <= 1) return;
     const first = Math.max(1, Math.min(view.page - 2, pages - 4));
     const numbers = Array.from({ length: Math.min(5, pages) }, (_, index) => first + index);
-    nav.innerHTML = `<button data-page="${view.page - 1}" ${view.page === 1 ? 'disabled' : ''}>Previous</button>`
-        + numbers.map(number => `<button data-page="${number}" ${number === view.page ? 'aria-current="page"' : ''}>${number.toLocaleString('en-US')}</button>`).join('')
-        + `<button data-page="${view.page + 1}" ${view.page === pages ? 'disabled' : ''}>Next</button>`
-        + `<label class="narrow">Go to page <input type="number" id="page-jump" min="1" max="${pages}" value="${view.page}"></label>`;
+    nav.innerHTML = `<button data-page="${view.page - 1}" ${view.page === 1 ? 'disabled' : ''}><span>Previous</span></button>`
+        + numbers.map(number => `<button data-page="${number}" ${number === view.page ? 'aria-current="page"' : ''}><span>${number.toLocaleString('en-US')}</span></button>`).join('')
+        + `<button data-page="${view.page + 1}" ${view.page === pages ? 'disabled' : ''}><span>Next</span></button>`;
+    Object.assign($('#page-jump'), { max: pages, value: view.page });
 }
 
 function goToPage(number) {
     const pages = Math.max(1, Math.ceil(shown.length / view.rows));
-    view.page = Math.min(pages, Math.max(1, Number(number) || 1));
+    view.page = Math.max(1, Math.min(pages, Math.trunc(Number(number)) || 1));
     renderTable();
     $('#table').scrollIntoView({ block: 'start' });
 }
@@ -266,14 +238,11 @@ function setMode(mode) {
 
 /* ---------- Player sheet ---------- */
 
-let opened = null;          // the player on the sheet
-let cameFromPage = false;   // true when the sheet was opened from a link here, so Back has somewhere to go
-
 function mapHtml(track, box) {
     const [x, y, width, height, environment] = TRACK_MAPS[track] || [0, 0, 0, 0, 'Summer'];
     if (!width) return `<span class="slot-map ${environment}"></span>`;
     const fit = Math.min(box / width, box / height);
-    const scale = fit >= 1 ? Math.floor(fit) : fit;
+    const scale = fit >= 1 ? Math.floor(fit * devicePixelRatio) / devicePixelRatio : fit;     // whole screen pixels stay crisp
     const style = [`width:${width * scale}px`, `height:${height * scale}px`, `background-position:${-x * scale}px ${-y * scale}px`,
         `background-size:${TRACK_MAPS_SIZE[0] * scale}px ${TRACK_MAPS_SIZE[1] * scale}px`, scale < 1 ? 'image-rendering:auto' : ''].join(';');
     return `<span class="slot-map ${environment}"><span class="map" style="${style}"></span></span>`;
@@ -283,7 +252,7 @@ function slotsHtml(player, from, to, box) {
     let html = '';
     for (let slot = from; slot < to; slot++) {
         const run = player.trk[slot];
-        html += run ? `<li class="slot">${mapHtml(run.t, box)}<p><span class="where">${ordinal(run.r)}</span> ${escapeHtml(run.t)}</p><p>${run.s.toFixed(1)} points</p></li>`
+        html += run ? `<li class="slot"><a href="${trackLink(run.t)}">${mapHtml(run.t, box)}<p><span class="where">${ordinal(run.r)}</span> ${escapeHtml(run.t)}</p><p>${run.s.toFixed(1)} points</p></a></li>`
             : '<li class="slot"><span class="slot-map empty"></span><p>Empty</p><p>0 points</p></li>';
     }
     return html;
@@ -310,13 +279,13 @@ function renderPlayer(player) {
     };
     const official = TRACK_WEIGHTS_DATA.filter(track => track.m).length;
     const share = Math.round(player.db);
-    $('#player-content').innerHTML = `
-        <div class="player-top">
-            ${carArt(player, 176)}
-            <div><h2 id="player-name" tabindex="-1" autofocus>${nameHtml(player)}</h2><p>${ordinal(player.r)} of ${PLAYERS.length.toLocaleString('en-US')}</p></div>
-            <button class="plain-button player-close" id="player-close"><span>Close</span></button>
+    $('#sheet-content').innerHTML = `
+        <div class="sheet-top">
+            <canvas class="player-car" aria-hidden="true"></canvas>
+            <div><h2 id="sheet-name" tabindex="-1" autofocus>${nameHtml(player)}</h2><p>${ordinal(player.r)} of ${PLAYERS.length.toLocaleString('en-US')} players</p></div>
+            <button class="plain-button sheet-close" id="sheet-close"><span>Close</span></button>
         </div>
-        <div class="player-body">
+        <div class="sheet-body">
             <p class="summary">${escapeHtml(summaryFor(player))}</p>
             <table class="facts">
                 <thead><tr><th></th><th>Rating</th><th class="narrow">Best 6</th><th class="narrow">Best 15</th><th>WRs</th><th>Top 5s</th><th>Tracks</th></tr></thead>
@@ -340,49 +309,61 @@ function renderPlayer(player) {
                     <tr><td>Community</td><td>${player.wc}</td><td>${player.tc} of ${TRACK_WEIGHTS_DATA.length - official}</td><td>${100 - share}%</td></tr>
                 </tbody>
             </table>
-            <div class="player-actions">
+            <div class="sheet-actions">
                 ${player.t10 ? `<p>Top 3 on ${plural(player.t3, 'track')}, top 5 on ${player.t5}, top 10 on ${player.t10}.</p>` : ''}
-                ${player.i ? '<button class="plain-button" id="player-copy"><span>Copy link</span></button>' : ''}
+                ${player.i ? '<button class="plain-button" id="sheet-copy"><span>Copy link</span></button>' : ''}
             </div>
         </div>`;
 }
 
-function openPlayerSheet(player) {
-    opened = player;
-    renderPlayer(player);
-    const sheet = $('#player-sheet');
-    if (!sheet.open) sheet.showModal();
-    sheet.scrollTop = 0;
-    document.title = `${player.u} on PolyRanked`;
+// Puts their car on the sheet once the sheet has a size. Drag it to turn it.
+function parkOnSheet(player, spin) {
+    picturesReady.then(() => {
+        const canvas = $('#sheet-content .player-car');
+        if (!canvas || opened !== player) return;
+        const colors = paint(player.k), sharp = Math.min(2, devicePixelRatio);
+        Object.assign(canvas, { width: Math.round(canvas.clientWidth * sharp), height: Math.round(canvas.clientHeight * sharp) });
+        try { pictures.turntable(canvas, colors, spin && !stillMotion.matches); }
+        catch { canvas.outerHTML = carArt(colors, 240); }
+    });
 }
 
-function closePlayerSheet() {
+/* ---------- Opening and closing sheets ---------- */
+
+let opened = null;          // the player or track on the sheet
+let depth = 0;              // sheets opened from links since the page itself, so Close can skip back over all of them
+let viaLink = false;        // a link to a sheet was just clicked
+let leaving = false;        // Close was just pressed
+const clicked = [];         // the player clicked at each depth, for those without an ID
+
+function openSheet(item) {
+    const sheet = $('#sheet'), isPlayer = 'trk' in item;
+    opened = item;
+    if (isPlayer) renderPlayer(item); else renderTrack(item);
+    if (!sheet.open) sheet.showModal(); else $('#sheet-name').focus();
+    sheet.scrollTop = 0;
+    if (isPlayer) parkOnSheet(item, true); else paintTiles($('#sheet-content'));
+    document.title = `${isPlayer ? item.u : item.name} on PolyRanked`;
+}
+
+function closeSheet() {
     if (!opened) return;
     opened = null;
-    $('#player-sheet').close();
+    $('#sheet').close();
     document.title = 'PolyRanked: fan-made PolyTrack rankings';
 }
 
 // Close button, Escape and clicks outside all go through the address bar, so Back always agrees with the page.
-function leavePlayer() {
-    if (cameFromPage) history.back();
-    else { history.replaceState(null, '', '#rankings'); route(); }
+function leaveSheet() {
+    if (depth) { leaving = true; history.go(-depth); }
+    else { history.replaceState(null, '', page === 'how' ? '#how-it-works' : `#${page}`); route(); }
 }
 
-// IDs survive a live update. Players without one are matched by name and the tracks they're on.
-function findAgain(player) {
-    if (player.i) return PLAYERS.find(other => other.i === player.i);
-    const tracks = new Set(player.trk.map(run => run.t));
-    const overlap = other => other.trk.filter(run => tracks.has(run.t)).length / Math.max(tracks.size, other.trk.length);
-    const distance = other => Math.abs(other.g - player.g);
-    return PLAYERS.filter(other => other.u === player.u && overlap(other) > 0)
-        .sort((a, b) => overlap(b) - overlap(a) || distance(a) - distance(b))[0];
-}
+const findAgain = player => PolyRules.matchPlayer(player, PLAYERS);
 
 /* ---------- Pages ---------- */
 
 const PAGES = { rankings: 'rankings', tracks: 'tracks', 'wr-vs-field': 'tracks', 'track-difficulty': 'tracks', 'how-it-works': 'how', methodology: 'how' };
-let requested = null;       // player clicked, for those without an ID
 
 function showPage(name) {
     const changed = name !== page;
@@ -392,21 +373,32 @@ function showPage(name) {
     for (const link of document.querySelectorAll('.nav a')) {
         if (link.dataset.page === name) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
     }
-    if (changed && name === 'rankings' && PLAYERS.length) renderRoad(false);
+    if (changed && name === 'rankings' && PLAYERS.length) { renderRoad(false); paintTiles($('#board-rows')); }
+    if (changed) { renderTracks(); renderHow(); }
 }
 
 function route() {
     const [name, id] = location.hash.slice(1).split('/');
-    if (name !== 'player') {
-        closePlayerSheet();
+    if (viaLink) history.replaceState({ depth: (opened ? depth : 0) + 1 }, '');
+    viaLink = false;
+    depth = history.state?.depth || 0;
+    $('#lost').hidden = true;
+    const isSheet = name === 'player' || name === 'track', closing = leaving;
+    leaving = false;
+    if (closing && isSheet) return leaveSheet();     // the visit started on a sheet, from a shared link
+    if (!isSheet) {
+        closeSheet();
         showPage(PAGES[name] || 'rankings');
         return;
     }
-    showPage(page);
+    showPage(depth ? page : name === 'track' ? 'tracks' : 'rankings');
     if (!PLAYERS.length) return;
-    const player = id ? PLAYERS.find(other => other.i === id) : requested;
-    $('#lost-player').hidden = Boolean(player);
-    if (player) openPlayerSheet(player); else closePlayerSheet();
+    const item = name === 'track' ? allTracks().find(track => trackLink(track.name) === `#track/${id}`) : id ? PLAYERS.find(player => player.i === id) : clicked[depth];
+    if (item) return openSheet(item);
+    closeSheet();
+    if (name === 'player' && !id) return leaveSheet();     // reloaded on a player without an ID, so there's no telling who it was
+    $('#lost').textContent = name === 'track' ? "There's no track by that name here." : "That player isn't in the rankings right now.";
+    $('#lost').hidden = false;
 }
 
 /* ---------- Live data ---------- */
@@ -424,6 +416,7 @@ function applyRankingSnapshot(snapshot) {
     replaceObject(TRACK_STYLES, data.TRACK_STYLES);
     replaceObject(WORLD_RECORD_FIELD_DATA, data.WORLD_RECORD_FIELD_DATA || { main_tracks: [], community_tracks: [], main_tracks_tas: [], community_tracks_tas: [] });
     boards = {};
+    trackRows = null;
 
     $('#footer-last-updated').textContent = new Date(snapshot.generated_at).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 
@@ -433,10 +426,18 @@ function applyRankingSnapshot(snapshot) {
     renderRoad(!stillMotion.matches);
     renderTypeCounts();
     applyFiltersAndSort(false);
-    if (requested) requested = findAgain(requested) || null;
+    fillNumbers();
+    renderTracks();
+    renderHow();
+    clicked.forEach((player, index) => { clicked[index] = player && findAgain(player); });
     if (opened) {
-        const same = findAgain(opened);
-        if (same) { opened = same; renderPlayer(same); } else leavePlayer();
+        const isPlayer = 'trk' in opened, same = isPlayer ? findAgain(opened) : allTracks().find(track => track.name === opened.name);
+        if (!same) leaveSheet();
+        else {
+            opened = same;
+            redraw($('#sheet'), () => { if (isPlayer) { renderPlayer(same); parkOnSheet(same, false); } else renderTrack(same); });
+            document.title = `${isPlayer ? same.u : same.name} on PolyRanked`;
+        }
     }
     if (first) route();
 }
@@ -461,28 +462,28 @@ $('#page-nav').addEventListener('click', event => {
     const button = event.target.closest('button');
     if (button) goToPage(button.dataset.page);
 });
-$('#page-nav').addEventListener('change', event => { if (event.target.id === 'page-jump') goToPage(event.target.value); });
+$('#page-jump').addEventListener('change', event => goToPage(event.target.value));
 
 document.addEventListener('click', event => {
-    const link = event.target.closest('a[data-rank]');
-    if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    requested = PLAYERS.find(player => player.r === Number(link.dataset.rank)) || null;
-    cameFromPage = true;
+    const link = event.target.closest('a[href^="#player"], a[href^="#track/"]');
+    if (!link || link.hash === location.hash || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    viaLink = true;
+    if (link.dataset.rank) clicked[(opened ? depth : 0) + 1] = PLAYERS.find(player => player.r === Number(link.dataset.rank));
 });
-$('#player-sheet').addEventListener('cancel', event => { event.preventDefault(); leavePlayer(); });
-$('#player-sheet').addEventListener('click', event => {
-    if (event.target === event.currentTarget || event.target.closest('#player-close')) return leavePlayer();
-    const copy = event.target.closest('#player-copy');
+$('#sheet').addEventListener('cancel', event => { event.preventDefault(); leaveSheet(); });
+$('#sheet').addEventListener('close', () => { if (opened && !$('#sheet').open) leaveSheet(); });     // browsers may close it on their own
+$('#sheet').addEventListener('click', event => {
+    if (event.target === event.currentTarget || event.target.closest('#sheet-close')) return leaveSheet();
+    const copy = event.target.closest('#sheet-copy');
     if (copy) navigator.clipboard.writeText(location.href).then(() => { copy.firstChild.textContent = 'Copied'; }, () => { copy.firstChild.textContent = 'Copy the address bar'; });
 });
 
 window.addEventListener('hashchange', route);
 let roadWidth = 0;
 new ResizeObserver(([entry]) => {
-    const width = Math.round(entry.contentRect.width);
-    if (width === roadWidth || !PLAYERS.length || page !== 'rankings') return;
-    roadWidth = width;
-    renderRoad(false);
+    const width = Math.round(entry.contentRect.width), changed = roadWidth && width && width !== roadWidth;
+    roadWidth = width || roadWidth;
+    if (changed && PLAYERS.length && page === 'rankings') renderRoad(false);
 }).observe($('#road'));
-document.fonts?.ready.then(() => { if (PLAYERS.length && page === 'rankings') renderRoad(false); });
-route();
+addEventListener('DOMContentLoaded', route);
+openRoad(ROAD).catch(error => { console.warn('No 3D here, using the flat road:', error.message); return useFlatRoad(); });

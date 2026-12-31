@@ -34,7 +34,7 @@ import sys
 import time
 import unicodedata
 from urllib.parse import urlencode
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import AbstractSet, Any, Dict, List, Optional, Set, Tuple
 
 import aiohttp
 import numpy as np
@@ -136,7 +136,18 @@ def normalize_identity_key(name_or_id: str) -> str:
 
 
 _NORM_ALT_MAPPINGS: Dict[str, str] = {normalize_identity_key(k): v for k, v in ALT_MAPPINGS.items()}
-_NORM_BLACKLISTED_PLAYERS: Set[str] = {normalize_identity_key(k) for k in BLACKLISTED_PLAYERS}
+
+
+class _NormalizedBlacklist(frozenset):
+    """Immutable snapshot shared by all tracks in a single ranking update."""
+
+    def __new__(cls, players):
+        if isinstance(players, cls):
+            return players
+        return super().__new__(cls, map(normalize_identity_key, players))
+
+
+_NORM_BLACKLISTED_PLAYERS = _NormalizedBlacklist(BLACKLISTED_PLAYERS)
 
 
 def is_player_blacklisted(
@@ -144,13 +155,13 @@ def is_player_blacklisted(
     user_id: str = "",
     canonical_key: Optional[str] = None,
     canonical_nick: Optional[str] = None,
-    blacklisted_players: Optional[Set[str]] = None
+    blacklisted_players: Optional[AbstractSet[str]] = None
 ) -> bool:
     """Check if a player or run is blacklisted by nickname, userId, or canonical identity."""
     if blacklisted_players is None or blacklisted_players is BLACKLISTED_PLAYERS:
         norm_blacklist = _NORM_BLACKLISTED_PLAYERS
     else:
-        norm_blacklist = {normalize_identity_key(k) for k in blacklisted_players}
+        norm_blacklist = _NormalizedBlacklist(blacklisted_players)
 
     if not norm_blacklist:
         return False
@@ -1232,13 +1243,13 @@ class TokenBucket:
 def process_raw_leaderboard(
     entries: List[Dict[str, Any]],
     alt_mappings: Optional[Dict[str, str]] = None,
-    blacklisted_players: Optional[Set[str]] = None
+    blacklisted_players: Optional[AbstractSet[str]] = None
 ) -> List[Dict[str, Any]]:
     """Clean, filter [TAS] bots and blacklisted players, consolidate alt accounts per track (keeping the fastest time), and re-index dense ranks."""
     if alt_mappings is None:
         alt_mappings = ALT_MAPPINGS
-    if blacklisted_players is None:
-        blacklisted_players = BLACKLISTED_PLAYERS
+    if blacklisted_players is not None:
+        blacklisted_players = _NormalizedBlacklist(blacklisted_players)
 
     valid_entries: List[Dict[str, Any]] = []
 
@@ -1252,16 +1263,9 @@ def process_raw_leaderboard(
 
         user_id = entry.get("userId", "").strip()
 
-        # Check raw nickname & userId against blacklist early
-        if is_player_blacklisted(nickname=nickname, user_id=user_id, blacklisted_players=blacklisted_players):
-            continue
-
-        frames = entry.get("frames", 0)
-        time_sec = frames / 60.0
-
         canonical_key, canonical_nick = resolve_player_identity(nickname, user_id, alt_mappings=alt_mappings)
 
-        # Check canonical identity against blacklist (e.g. if an alt is mapped to a blacklisted player)
+        # A ban can match either the submitted account or its known main account.
         if is_player_blacklisted(
             nickname=nickname,
             user_id=user_id,
@@ -1271,13 +1275,14 @@ def process_raw_leaderboard(
         ):
             continue
 
+        frames = entry.get("frames", 0)
         valid_entries.append({
             "canonicalKey": canonical_key,
             "canonicalNickname": canonical_nick,
             "userId": user_id,
             "nickname": nickname,
             "frames": frames,
-            "time_sec": time_sec,
+            "time_sec": frames / 60.0,
             "raw_entry": entry
         })
 
@@ -1305,15 +1310,21 @@ def process_raw_leaderboard(
 CAR_STYLE_PATTERN = re.compile(r"[A-Za-z0-9_-]{22}")
 
 
-def newest_car_style(records) -> Optional[str]:
-    """Return the car paint from a player's most recent run, or None if they have no usable paint."""
-    painted = [
-        record["raw_entry"] for record in records
-        if CAR_STYLE_PATTERN.fullmatch(str(record.get("raw_entry", {}).get("carStyle") or ""))
-    ]
-    if not painted:
+def main_car_style(records) -> Optional[str]:
+    """Return the paint of the account behind most of a player's runs, or None if there is no usable paint.
+
+    Some players are several accounts merged into one, each with its own car. A one-off account must not repaint them.
+    """
+    accounts: Dict[str, List[Dict[str, Any]]] = {}
+    for record in records:
+        entry = record.get("raw_entry", {})
+        if CAR_STYLE_PATTERN.fullmatch(str(entry.get("carStyle") or "")):
+            accounts.setdefault(str(entry.get("userId") or ""), []).append(entry)
+    if not accounts:
         return None
-    return max(painted, key=lambda entry: str(entry.get("time") or ""))["carStyle"]
+    set_at = lambda entry: str(entry.get("time") or "")
+    main_account = max(accounts.values(), key=lambda entries: (len(entries), max(map(set_at, entries))))
+    return max(main_account, key=set_at)["carStyle"]
 
 
 def public_player_id(canonical_key: str) -> str:
@@ -1679,11 +1690,12 @@ class PowerRankingSystem:
         raw_leaderboards: Dict[str, List[Dict[str, Any]]],
     ) -> Dict[str, List[Dict[str, Any]]]:
         """Apply the ranking pipeline's shared filters and alt consolidation per track."""
+        bans = _NormalizedBlacklist(self.blacklisted_players)
         return {
             track_name: process_raw_leaderboard(
                 entries,
                 alt_mappings=self.alt_mappings,
-                blacklisted_players=self.blacklisted_players,
+                blacklisted_players=bans,
             )
             for track_name, entries in raw_leaderboards.items()
         }
@@ -2119,7 +2131,7 @@ class PowerRankingSystem:
                 "username": meta["canonical_nickname"],
                 "userId": meta["userId"],
                 "public_id": public_player_id(key),
-                "car_style": newest_car_style(meta["track_records"].values()),
+                "car_style": main_car_style(meta["track_records"].values()),
                 "gsi": round(gsi, 2),
                 "z_pqi": round(z_pqi, 4),
                 "z_vdi": round(z_vdi, 4),
@@ -2429,12 +2441,13 @@ def generate_secondary_exports(
     # Structure 2: Complete Scraped Dataset for All Configured Tracks
     if scraped_json_path:
         all_scraped_data = {}
+        bans = _NormalizedBlacklist(blacklisted_players) if blacklisted_players is not None else None
         for tr_name, entries in raw_leaderboards.items():
             t_stat = track_stats.get(tr_name, {})
             cleaned_entries = process_raw_leaderboard(
                 entries,
                 alt_mappings=alt_mappings,
-                blacklisted_players=blacklisted_players
+                blacklisted_players=bans
             )
             all_scraped_data[tr_name] = {
                 "track_name": tr_name,
@@ -2695,12 +2708,11 @@ def update_methodology_html(report: Dict[str, Any], html_path: str = "methodolog
                 },
                 "trk": trk_list
             }
-            # Paint and link IDs only for players with enough tracks, to keep the download small.
-            if e2.get("is_active"):
-                if p.get("car_style"):
-                    row["k"] = p["car_style"]
-                if p.get("public_id"):
-                    row["i"] = p["public_id"]
+            # Everyone gets their car. Link IDs are only for players with enough tracks, to keep the download small.
+            if p.get("car_style"):
+                row["k"] = p["car_style"]
+            if e2.get("is_active") and p.get("public_id"):
+                row["i"] = p["public_id"]
             minified_players.append(row)
 
         players_json = json.dumps(minified_players, separators=(',', ':'), ensure_ascii=False)

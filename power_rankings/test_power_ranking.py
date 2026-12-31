@@ -19,6 +19,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import numpy as np
 
 # Ensure scripts directory is in path
@@ -26,6 +27,7 @@ SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, SCRIPTS_DIR)
 
+import power_ranking_system as engine
 from power_ranking_system import (
     MAIN_TRACKS,
     load_community_tracks,
@@ -549,6 +551,32 @@ class TestLeaderboardProcessingAndAltConsolidation(unittest.TestCase):
         self.assertEqual(cleaned[1]["canonicalNickname"], "youngfella")
         self.assertEqual(cleaned[1]["rank"], 2)
 
+    def test_long_ban_list_is_cleaned_once_across_tracks(self):
+        """Cleaning the whole list for every run once cost each build several minutes."""
+        bans = {f"Cheater {number}" for number in range(300)}
+        entries = [{"nickname": f"Player {number}", "userId": f"id{number}", "frames": 100 + number} for number in range(50)]
+        entries.append({"nickname": "  CHEATER   7 ", "userId": "sneaky", "frames": 90})
+        system = PowerRankingSystem()
+        system.blacklisted_players = bans
+        with patch.object(engine, "normalize_identity_key", wraps=engine.normalize_identity_key) as clean:
+            boards = system.clean_leaderboards({"A": entries, "B": entries})
+        for kept in boards.values():
+            self.assertEqual([entry["nickname"] for entry in kept], [f"Player {number}" for number in range(50)])
+        self.assertEqual(sum(call.args[0] in bans for call in clean.call_args_list), len(bans))
+
+    def test_new_bans_apply_to_ids_and_canonical_aliases_on_next_clean(self):
+        system = PowerRankingSystem(alt_mappings={"other name": "Main Player"})
+        system.blacklisted_players = set()
+        raw = {"A": [
+            {"nickname": "Other Name", "userId": "alt", "frames": 90},
+            {"nickname": "Renamed", "userId": "blocked-id", "frames": 95},
+            {"nickname": "Renamed", "userId": "unrelated", "frames": 100},
+        ]}
+        self.assertEqual(len(system.clean_leaderboards(raw)["A"]), 3)
+        system.blacklisted_players.update({"MAIN  PLAYER", "blocked-id"})
+        kept = system.clean_leaderboards(raw)["A"]
+        self.assertEqual([(entry["userId"], entry["rank"]) for entry in kept], [("unrelated", 1)])
+
     def test_identity_resolution_with_unicode(self):
         """Verify unicode normalization in identity resolution."""
         key1, name1 = resolve_player_identity("|<iki", "b99c6507")
@@ -955,10 +983,19 @@ class TestPlayerPaintAndIds(unittest.TestCase):
     def _players(self, report):
         return {player["username"]: player for player in report["players"]}
 
-    def test_newest_paint_wins(self):
+    def test_newest_paint_of_an_account_wins(self):
         boards = {name: [self._entry("Ada", "ada", 100, self.GREEN, "02")] for name in self.TRACKS}
         boards[self.TRACKS[2]] = [self._entry("Ada", "ada", 100, self.PURPLE, "20")]
         self.assertEqual(self._players(self._report(boards))["Ada"]["car_style"], self.PURPLE)
+
+    def test_merged_player_drives_the_car_of_their_main_account(self):
+        alts = {"ada": "Ada", "ada alt": "Ada"}
+        black = "A" * 22
+        for alt_paint in (black, self.PURPLE):
+            with self.subTest(alt_paint=alt_paint):
+                boards = {name: [self._entry("Ada", "main", 100, self.GREEN, "02")] for name in self.TRACKS}
+                boards[self.TRACKS[2]] = [self._entry("Ada Alt", "alt", 90, alt_paint, "28")]
+                self.assertEqual(self._players(self._report(boards, alts=alts))["Ada"]["car_style"], self.GREEN)
 
     def test_missing_or_broken_paint_is_left_out(self):
         for style in (None, "", "short", "<script>alert(1)</scr>"):
@@ -987,7 +1024,7 @@ class TestPlayerPaintAndIds(unittest.TestCase):
         ]
         self.assertEqual(scores[0], scores[1])
 
-    def test_only_players_with_enough_tracks_are_published_with_paint(self):
+    def test_everyone_is_published_with_paint_but_links_need_enough_tracks(self):
         boards = {name: [self._entry("Ada", "ada", 100, self.GREEN)] for name in self.TRACKS}
         boards[self.TRACKS[0]].append(self._entry("Bo", "bo", 110, self.PURPLE))
         report = self._report(boards)
@@ -1001,7 +1038,7 @@ class TestPlayerPaintAndIds(unittest.TestCase):
         published = {row["u"]: row for row in rows}
         self.assertEqual(published["Ada"]["k"], self.GREEN)
         self.assertRegex(published["Ada"]["i"], r"^[0-9a-f]{10}$")
-        self.assertNotIn("k", published["Bo"])
+        self.assertEqual(published["Bo"]["k"], self.PURPLE)
         self.assertNotIn("i", published["Bo"])
 
 

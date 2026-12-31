@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { RULES, NO_PAINT, trackWeight, pointsFor, slotShare, best6, best15, paint, packLanes, ordinal } = require('../site/assets/rules.js');
+const { RULES, NO_PAINT, trackWeight, pointsFor, slotShare, best6, best15, paint, inDaylight, packLanes, ordinal } = require('../site/assets/rules.js');
 const near = (actual, expected, tolerance = 0.005) => assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} is not close to ${expected}`);
 
 test('points on a track with 100,000 players', () => {
@@ -25,8 +25,13 @@ test('slot shares add up to one and shrink by the same step', () => {
     near(slotShare(1, 6, 0.85) / slotShare(0, 6, 0.85), 0.85, 1e-9);
 });
 test('car paint is read blue byte first, as the game stores it', () => {
-    assert.deepEqual(paint('AAAAAEqOAP___xMTE2ZmZg'), { body: '#008e4a', stripe: '#ffffff', frame: '#131313', rims: '#666666' });
-    assert.deepEqual(paint('AAQAAAAAAI4AU44AUwAAAA'), { body: '#000000', stripe: '#53008e', frame: '#53008e', rims: '#000000' });
+    assert.deepEqual(paint('AAAAAEqOAP___xMTE2ZmZg'), { body: '#008e4a', stripe: '#ffffff', frame: '#131313', rims: '#666666', pattern: 0 });
+    assert.deepEqual(paint('AAQAAAAAAI4AU44AUwAAAA'), { body: '#000000', stripe: '#53008e', frame: '#53008e', rims: '#000000', pattern: 4 });
+});
+test('daylight brightens paint the way the game does', () => {
+    assert.equal(inDaylight('#ff8e00'), '#ffd400');     // orange paint, yellow car
+    assert.equal(inDaylight('#4b4b4b'), '#5f7083');     // the game's road
+    assert.equal(inDaylight('#000000'), '#000000');
 });
 test('missing or broken paint falls back to grey', () => {
     for (const style of [undefined, null, '', 'short', 'AQAAAEqOAP___xMTE2ZmZg', '"><img src=x onerror=1>']) assert.deepEqual(paint(style), NO_PAINT);

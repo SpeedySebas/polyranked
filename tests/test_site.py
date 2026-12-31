@@ -1,4 +1,5 @@
 import json
+import math
 import re
 import tempfile
 import unittest
@@ -43,6 +44,27 @@ class PageShellTests(unittest.TestCase):
         for name in ("rankings", "wr-vs-field", "track-difficulty", "methodology"):
             self.assertRegex(pages, rf"(^|[ ,'\"]){name}['\"]?:", name)
 
+    def test_both_roads_are_there_to_switch_between(self):
+        chosen = re.search(r"^const ROAD = '([\w-]+)';$", read("assets/site.js"), re.M).group(1)
+        for name in (chosen, "road3d", "road-flat"):
+            self.assertIn("export async function createRoad(", read(f"assets/{name}.js"))
+
+    def test_flat_cars_get_the_same_daylight_as_3d_cars(self):
+        lights = read("assets/car3d.js")
+        sky = re.search(r"SKY = '#(\w{6})'", lights).group(1)
+        strength, sun = (float(re.search(rf"{name} = ([\d.]+)", lights).group(1)) for name in ("STRENGTH", "SUN_HEIGHT"))
+        flat = json.loads(re.search(r"DAYLIGHT = (\[[^\]]+\])", read("assets/rules.js")).group(1))
+        for channel, light in enumerate(flat):
+            real = (int(sky[channel * 2:channel * 2 + 2], 16) / 255 + sun) * strength / math.pi
+            self.assertAlmostEqual(light, real, delta=0.01)
+
+    def test_every_number_in_the_text_has_a_source(self):
+        numbers = re.search(r"const numbers = \{(.*?)\n    \};", read("assets/how.js"), re.S).group(1)
+        names = set(re.findall(r'data-n="(\w+)"', self.shell))
+        self.assertGreater(len(names), 20)
+        for name in names:
+            self.assertRegex(numbers, rf"(^|[\s,]){name}[:,]", name)
+
     def test_built_page_has_every_file_it_asks_for(self):
         with tempfile.TemporaryDirectory() as folder:
             stage = Path(folder)
@@ -52,7 +74,11 @@ class PageShellTests(unittest.TestCase):
             wanted = re.findall(r'(?:src|href)="((?:assets/|live-updates)[^"?#]+)', page)
             wanted += [f"assets/{path}" for path in re.findall(r"url\(([^)?]+)", (stage / "assets/site.css").read_text(encoding="utf-8"))]
             wanted += [path.split("/polyranked/")[1] for path in re.findall(r'content="(https://[^"]+\.png)"', page)]
-            self.assertGreater(len(wanted), 8)
+            for script in (stage / "assets").glob("*.js"):
+                if script.name != "three.module.min.js":
+                    imports = re.findall(r"""(?:from|import\()\s*['"`]\./([^?'"`$]+)""", script.read_text(encoding="utf-8"))
+                    wanted += [f"assets/{path}" for path in imports]
+            self.assertGreater(len(wanted), 16)
             for path in wanted:
                 self.assertTrue((stage / path).is_file(), path)
             for path in stage.rglob("*"):
@@ -90,6 +116,26 @@ class PageDataTests(unittest.TestCase):
             "best15Share": engine.GSI_WEIGHT_VDI,
             "minTracks": engine.ACTIVE_MIN_TRACKS_DEFAULT,
         })
+
+    def test_methodology_formulas_match_the_engine(self):
+        text = (ROOT / "power_rankings/METHODOLOGY.md").read_text(encoding="utf-8")
+        def average(name, slots, keep):
+            last = str(slots - 1).translate(str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹"))
+            total = sum(keep ** slot for slot in range(slots))
+            return rf"{name} += \(p1 \+ {keep:g} × p2 \+ {keep:g}² × p3 \+ … \+ {keep:g}{last} × p{slots}\) ÷ {total:.4f}"
+        formulas = [
+            rf"weight = 1 \+ {engine.SOF_LOG_SLOPE} × log10\(players ÷ {engine.SOF_BASE_POP:,.0f}\), kept between {engine.OMEGA_MIN} and {engine.OMEGA_MAX}",
+            rf"points = weight × 100 ÷ \(1 \+ {engine.RANK_LOG_COEFF:g} × ln\(place\)\), then × {engine.WR_CROWN_MULTIPLIER} for first place",
+            average("Best 6", engine.PQI_TOP_K, engine.PQI_GAMMA),
+            average("Best 15", engine.VDI_TOP_K, engine.VDI_GAMMA),
+            rf"rating = {engine.GSI_BASE:,.0f} \+ {engine.GSI_SCALE:.0f} × \({engine.GSI_WEIGHT_PQI:g} × z6 \+ {engine.GSI_WEIGHT_VDI:g} × z15\)",
+            rf"players with {engine.ACTIVE_MIN_TRACKS_DEFAULT} or more tracks",
+        ]
+        for formula in formulas:
+            self.assertRegex(text, formula)
+        for place, points in re.findall(r"^\| ([\d,]+)(?:st|nd|rd|th) \| ([\d.]+) \|$", text, re.M):
+            score = engine.calculate_smooth_track_score(int(place.replace(",", "")), 1.0)
+            self.assertEqual(f"{score:.1f}", points, place)
 
 
 if __name__ == "__main__":
