@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { RULES, NO_PAINT, trackWeight, pointsFor, slotShare, best6, best15, paint, inDaylight, packLanes, ordinal } = require('../site/assets/rules.js');
+const { RULES, NO_PAINT, trackWeight, pointsFor, slotShare, best6, best15, paint, inDaylight, ratingMarks, packLanes, ordinal } = require('../site/assets/rules.js');
 const near = (actual, expected, tolerance = 0.005) => assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} is not close to ${expected}`);
 
 test('points on a track with 100,000 players', () => {
@@ -35,6 +35,19 @@ test('daylight brightens paint the way the game does', () => {
 });
 test('missing or broken paint falls back to grey', () => {
     for (const style of [undefined, null, '', 'short', 'AQAAAEqOAP___xMTE2ZmZg', '"><img src=x onerror=1>']) assert.deepEqual(paint(style), NO_PAINT);
+});
+test('the road marks every 500 points across the lineup, including several in one gap', () => {
+    const rows = ratings => ratings.map(rating => ({ rating }));
+    assert.deepEqual(ratingMarks(rows([3923.6, 3502.1, 3172.6, 2384.9, 1995.5, 1623.9])), [3500, 3000, 2500, 2000]);
+    assert.deepEqual(ratingMarks(rows([3007, 2940, 1499])), [3000, 2500, 2000, 1500]);
+    assert.deepEqual(ratingMarks(rows([2420, 2080])), []);
+    assert.deepEqual(ratingMarks([]), []);
+});
+test('rating marks include rounded endpoints once, even with ties', () => {
+    const rows = ratings => ratings.map(rating => ({ rating }));
+    assert.deepEqual(ratingMarks(rows([3499.5, 3000, 3000, 2500.4])), [3500, 3000, 2500]);
+    assert.deepEqual(ratingMarks(rows([3499.4, 2500.5])), [3000]);
+    assert.deepEqual(ratingMarks(rows([2000, 2000])), [2000]);
 });
 test('cars in one lane never overlap and no lane is wasted', () => {
     const distances = [0, 5, 12, 60, 61, 62, 63, 200, 260];

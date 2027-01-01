@@ -100,12 +100,12 @@ function renderTrack(track) {
     $('#sheet-content').innerHTML = `
         <div class="sheet-top track-top ${environment}">
             <span class="track-map">${mapHtml(track.name, innerWidth < 640 ? 176 : 196)}</span>
-            <div><h2 id="sheet-name" tabindex="-1" autofocus><bdi>${escapeHtml(track.name)}</bdi></h2><p>${track.official ? 'Official' : 'Community'} track${author ? ` by <bdi>${escapeHtml(author)}</bdi>` : ''}</p><p>${kind}, ${plural(track.players, 'player')}</p></div>
-            <button class="plain-button sheet-close" id="sheet-close"><span>Close</span></button>
+            <div class="sheet-title"><h2 id="sheet-name" tabindex="-1" autofocus><bdi>${escapeHtml(track.name)}</bdi></h2><p>${track.official ? 'Official' : 'Community'} track${author ? ` by <bdi>${escapeHtml(author)}</bdi>` : ''}</p><p>${kind}, ${plural(track.players, 'player')}</p></div>
+            <button class="sheet-close" id="sheet-close" type="button" aria-label="Close">${CLOSE_ICON}</button>
         </div>
         <div class="sheet-body">
-            ${first ? `<p class="summary">${nameHtml(top[0].player)} holds the record at ${clock(first)}, ${gap ? `${gap.toFixed(3)} seconds ahead of second place` : 'level with second place'}.</p>
-            <section><h3>The top ${track.times.times.length} times</h3>${stripHtml(track, top)}</section>` : ''}
+            ${first ? `<p class="summary">WR: ${nameHtml(top[0].player)} (${clock(first)}, ${gap ? `+${gap.toFixed(3)}s ahead of 2nd` : 'tied for 1st'}).</p>
+            <section><h3>Top ${track.times.times.length} times</h3>${stripHtml(track, top)}</section>` : ''}
             <section>
                 <h3>Top 10</h3>
                 <table class="board mini" role="table">
@@ -117,10 +117,10 @@ function renderTrack(track) {
                 </table>
             </section>
             <section>
-                <h3>What a place is worth here</h3>
+                <h3>Points by place</h3>
                 <table class="facts places"><thead><tr>${places.map(place => `<th>${ordinal(place)}</th>`).join('')}</tr></thead><tbody><tr>${places.map(place => `<td class="lead">${worth(place).toFixed(1)}</td>`).join('')}</tr></tbody></table>
             </section>
-            <div class="sheet-actions"><button class="plain-button" id="sheet-copy"><span>Copy link</span></button></div>
+            <div class="sheet-actions"><button class="plain-button" id="sheet-copy" type="button"><span>Copy link</span></button></div>
         </div>`;
     paintTiles($('#sheet-content'));
 }

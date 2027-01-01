@@ -29,7 +29,7 @@ Public pages do not display diagnostic logs. Inspect cloud progress and failures
 - Words and page structure: `site/template.html`. Numbers in the text are `data-n` spans that `fillNumbers` in `site/assets/how.js` fills from live data or the scoring rules, so they never go out of date.
 - Colors and layout: `site/assets/site.css`.
 - Rankings page, player and track sheets, links and filters: `site/assets/site.js`, with the Tracks page in `tracks.js` and the How it works page in `how.js`.
-- The 3D road, the car, and the car pictures in the tables: `road3d.js`, `car3d.js` and `car-pictures.js` in `site/assets/`.
+- The 3D road, the track it follows, the car, and the car pictures in the tables: `road3d.js`, `track.js`, `car3d.js` and `car-pictures.js` in `site/assets/`.
 - Scoring math used by the page: `site/assets/rules.js`. A test keeps it equal to the engine.
 - Countdown, prefetching, and release logic: `site/live-updates.js`.
 - Update schedule: `.github/workflows/update_leaderboard.yml`.
@@ -40,7 +40,9 @@ Read the look and writing rules in `AGENTS.md` before changing the page. `python
 
 ### The two roads
 
-The top players are parked on a 3D road. Browsers without 3D or without a real graphics card get a flat road with the same cars, from `site/assets/road-flat.js`. To give everyone the flat road, change `ROAD` in `site/assets/site.js` to `'road-flat'`.
+The top players are parked on a 3D track built from PolyTrack's own pieces. `site/assets/track.js` has one for wide screens and a shorter one for phones. To change a track, edit its list of pieces and then the camera in `VIEWS` at the top of `road3d.js`. The cars spread out over the part of the road you can see. A piece that hasn't been used before also needs a line in `PIECES` and in `SHAPES`.
+
+Browsers without 3D or without a real graphics card get a flat road with the same cars, from `site/assets/road-flat.js`. To give everyone the flat road, change `ROAD` in `site/assets/site.js` to `'road-flat'`.
 
 ### Adding a track
 
@@ -121,7 +123,7 @@ bans remain active. An unreadable durable ledger stops publication.
 
 - [three.js](https://threejs.org) draws the 3D road and cars. MIT license, in `site/assets/three-LICENSE.txt`.
 - The fonts are [Overpass](https://github.com/RedHatOfficial/Overpass) and [Tektur](https://github.com/hyvyys/Tektur). Both use the SIL Open Font License, included in `site/assets/fonts/`.
-- The track maps in `site/assets/maps.png` come from PolyTrack and belong to Kodub and each track's author. The car and road are our own drawings. No game models, textures or fonts are included.
+- The track maps in `site/assets/maps.png`, the 3D car and road models in `site/assets/models/`, and the livery pattern SVGs in `site/assets/patterns/` come from PolyTrack 0.6.3 and belong to Kodub and each track's author. Use `tools/extract_polytrack_assets.py` to refresh them from a local copy.
 
 ## Automatic recovery
 
