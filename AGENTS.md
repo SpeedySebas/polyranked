@@ -12,7 +12,9 @@ People called an earlier version of this site AI slop. The current one copies it
 |---|---|
 | Colors, kerbs, checkpoints, finish line, slanted buttons | PolyTrack's menus and track maps |
 | Leaderboard rows with a cut corner, a car on a tile and a fill from the left | PolyTrack's own leaderboard |
-| Name tags on the road, tight rows | Formula 1 race graphics |
+| Track on the Rankings page | Community tracks in the game: two-lane loops like Out of Bounds, road up the walls like Koselig and Arabica |
+| Name tags on the road | PolyTrack's multiplayer name tags, and Formula 1 race graphics |
+| Tight rows | Formula 1 race graphics |
 | Camera on the 3D road | [art of rally](https://artofrally.com) |
 | Wall of track maps | [mkwrs](https://mkwrs.com/mk8dx/) |
 | Small toys between paragraphs | [samwho.dev](https://samwho.dev/load-balancing/) |
@@ -29,7 +31,8 @@ If a page needs something new, find a human-made example first and add it to thi
 - Overpass for text. Tektur for the logo, ranks and ratings.
 - Only the cars move on their own, and they hold still for visitors who ask for reduced motion. Nothing fades in on scroll.
 - Put a crypto dashboard's logo on a screenshot. If it still makes sense, redo it.
-- The car and the road are our own drawings. Don't add PolyTrack's models, textures or fonts.
+- The 3D car and road use authentic PolyTrack 0.6.3 `.glb` models and livery patterns extracted locally from the game (`tools/extract_polytrack_assets.py`). They belong to Kodub. Keep the flat fallback SVG as our own drawing.
+- Build 3D tracks from the game's own pieces in `track.js`. Don't model road yourself.
 - `car3d.js` lights cars with the game's own settings and leaves color management off, like the game does. Keep it that way, or every car turns the wrong color.
 
 ## Writing

@@ -12,7 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = "site/template.html"
 STYLE = "site/assets/site.css"
-SCRIPTS = ["site/live-updates.js", *(f"site/assets/{name}.js" for name in ("site", "tracks", "how", "rules", "road3d", "road-flat", "car3d", "car-pictures"))]
+SCRIPTS = ["site/live-updates.js", *(f"site/assets/{name}.js" for name in ("site", "tracks", "how", "rules", "track", "road3d", "road-flat", "car3d", "car-pictures"))]
 METHOD = "power_rankings/METHODOLOGY.md"
 
 WRITING = {

@@ -1,7 +1,7 @@
 // Page code for PolyRanked. The data constants live in the page shell and live-updates.js fills them.
 'use strict';
 
-const { RULES, paint, inDaylight, packLanes, pointsFor, slotShare, ordinal } = PolyRules;
+const { RULES, paint, carStyle, inDaylight, ratingMarks, packLanes, pointsFor, slotShare, ordinal } = PolyRules;
 const $ = selector => document.querySelector(selector);
 const whole = number => Math.round(number).toLocaleString('en-US');
 const plural = (count, one, many = one + 's') => `${count.toLocaleString('en-US')} ${count === 1 ? one : many}`;
@@ -58,7 +58,7 @@ async function openRoad(kind) {
     const { createRoad } = await import(`./${kind}.js?v=ASSET_VERSION`);
     road = await createRoad({
         stage: $('#road'), list: $('#cars'), packLanes, carArt, still: stillMotion,
-        keepClear: () => ['.logo', '.nav', '#headline', '#modes'].map(part => $(part).getBoundingClientRect()),
+        keepClear: () => Array.from(document.querySelectorAll('.logo, .nav, #headline, #modes button'), part => part.getBoundingClientRect()),
     });
     // The picture can disappear, for example when a phone runs out of graphics memory.
     road.lost.then(() => { road.remove(); road = null; useFlatRoad(); });
@@ -69,15 +69,33 @@ const useFlatRoad = () => openRoad('road-flat');
 function renderRoad(animate = true) {
     const board = boardFor(view.mode), stage = $('#road');
     if (!road || !board.length || !stage.clientWidth) return;
-    // The 3D scene reaches up behind the headline. This is how much of it the text covers.
-    const text = stage.clientWidth < 700 ? 0 : $('.headline').getBoundingClientRect().bottom + scrollY;
-    stage.style.setProperty('--text-height', `${Math.round(text)}px`);
-    redraw($('#cars'), () => road.show(board.slice(0, 30).map(({ player, stats }) => ({
-        key: player.i || `row-${player.r}`, player: player.r, rating: stats[RATING], paint: paint(player.k), href: playerLink(player),
-        tag: `<b>${stats[RANK]}</b> ${nameHtml(player)}`, spoken: `${player.u}, ${ordinal(stats[RANK])}, rating ${whole(stats[RATING])}`,
-    })), animate && !stillMotion.matches));
+    redraw($('#cars'), () => {
+        const seen = new Set();
+        const items = [];
+        for (const { player, stats } of board) {
+            if (items.length >= 30) break;
+            const rank = stats[RANK];
+            const displayName = String(player.u ?? '').trim();
+            if (!Number.isFinite(rank) || rank < 1 || !Number.isFinite(stats[RATING]) || !displayName) continue;
+            const key = player.i ? String(player.i) : `row-${player.r}`;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            items.push({
+                key,
+                player: player.r,
+                rank,
+                name: displayName,
+                rating: stats[RATING],
+                paint: carStyle(player.k),
+                href: playerLink(player),
+                tag: `<b>${rank}</b> <bdi>${escapeHtml(displayName)}</bdi>`,
+                spoken: `${displayName}, ${ordinal(rank)}, rating ${whole(stats[RATING])}`,
+            });
+        }
+        road.show(items, animate && !stillMotion.matches, ratingMarks(items));
+    });
     const shown = $('#cars').children.length;
-    $('#road-rest').textContent = `${plural(board.length - shown, 'more player')} back that way`;
+    $('#road-rest').textContent = `${plural(board.length - shown, 'more player')}`;
 }
 
 function renderHeadline() {
@@ -151,7 +169,7 @@ function renderTable() {
             + cell('tracks', stats[TRACKS])
             + '</tr>';
     };
-    redraw($('#board-rows'), () => { $('#board-rows').innerHTML = rows.map(rowHtml).join('') || '<tr role="row"><td role="cell" class="none">Nobody matches that. Check the spelling, or clear a filter.</td></tr>'; });
+    redraw($('#board-rows'), () => { $('#board-rows').innerHTML = rows.map(rowHtml).join('') || '<tr role="row"><td role="cell" class="none">No matching players.</td></tr>'; });
     paintTiles($('#board-rows'));
 
     for (const button of document.querySelectorAll('#board thead button')) {
@@ -189,7 +207,7 @@ function paintTiles(place) {
         const canvas = document.createElement('canvas');
         Object.assign(canvas, { width: Math.round(width), height: Math.round(width * 0.64) });
         tile.append(canvas);
-        jobs.push({ canvas, paint: paint(tile.dataset.paint) });
+        jobs.push({ canvas, paint: carStyle(tile.dataset.paint) });
     }
     try { pictures.takePictures(jobs); }
     catch { for (const { canvas, paint } of jobs) canvas.outerHTML = carArt(paint, 64); }
@@ -258,14 +276,15 @@ function slotsHtml(player, from, to, box) {
     return html;
 }
 
+const CLOSE_ICON = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2.5"/></svg>';
+
 function summaryFor(player) {
     const total = TRACK_WEIGHTS_DATA.length;
-    const time = `top ${whole(RULES.listLength)} time`;
     const best = player.trk.reduce((top, run) => run.r < top.r ? run : top, player.trk[0]);
-    if (player.tt === 1) return `One ${time} so far: ${ordinal(best.r)} on ${best.t}.`;
-    const reach = `a ${time} on ${player.tt === total ? `all ${total}` : `${player.tt} of the ${total}`} tracks`;
-    const start = player.wt ? plural(player.wt, 'world record') : `Best position is ${ordinal(best.r)}, on ${best.t}`;
-    return `${start}, and ${reach}.`;
+    if (player.tt === 1) return `1 top ${whole(RULES.listLength)} time: ${ordinal(best.r)} on ${best.t}.`;
+    const start = player.wt ? plural(player.wt, 'WR') : `Best: ${ordinal(best.r)} on ${best.t}`;
+    const reach = `${player.tt} of ${total} tracks in top ${whole(RULES.listLength)}`;
+    return `${start}, ${reach}.`;
 }
 
 function renderPlayer(player) {
@@ -274,7 +293,7 @@ function renderPlayer(player) {
     const place = number => `<small>${number.toLocaleString('en-US')}</small>`;
     const modeRow = mode => {
         const stats = statsFor(player, mode);
-        if (!stats[RANK]) return `<tr><td>${mode}</td><td colspan="6">No tracks yet</td></tr>`;
+        if (!stats[RANK]) return `<tr><td>${mode}</td><td colspan="6">Unranked</td></tr>`;
         return `<tr><td>${mode}</td><td class="lead">${whole(stats[RATING])}${place(stats[RANK])}</td><td class="narrow">${stats[BEST6].toFixed(1)}</td><td class="narrow">${stats[BEST15].toFixed(1)}</td><td>${stats[RECORDS]}</td><td>${stats[TOP5]}</td><td>${stats[TRACKS]} of ${stats[TOTAL]}</td></tr>`;
     };
     const official = TRACK_WEIGHTS_DATA.filter(track => track.m).length;
@@ -282,8 +301,8 @@ function renderPlayer(player) {
     $('#sheet-content').innerHTML = `
         <div class="sheet-top">
             <canvas class="player-car" aria-hidden="true"></canvas>
-            <div><h2 id="sheet-name" tabindex="-1" autofocus>${nameHtml(player)}</h2><p>${ordinal(player.r)} of ${PLAYERS.length.toLocaleString('en-US')} players</p></div>
-            <button class="plain-button sheet-close" id="sheet-close"><span>Close</span></button>
+            <div class="sheet-title"><h2 id="sheet-name" tabindex="-1" autofocus>${nameHtml(player)}</h2><p>${ordinal(player.r)} of ${PLAYERS.length.toLocaleString('en-US')}</p></div>
+            <button class="sheet-close" id="sheet-close" type="button" aria-label="Close">${CLOSE_ICON}</button>
         </div>
         <div class="sheet-body">
             <p class="summary">${escapeHtml(summaryFor(player))}</p>
@@ -299,8 +318,8 @@ function renderPlayer(player) {
                 <ol class="slots six">${slotsHtml(player, 0, 6, small ? 92 : 124)}</ol>
             </section>
             <section>
-                <h3>Nine more make a Best 15 of ${player.v.toFixed(1)}</h3>
-                <ol class="slots nine">${slotsHtml(player, 6, 15, small ? 52 : 76)}</ol>
+                <h3>Next 9 (Best 15: ${player.v.toFixed(1)})</h3>
+                <ol class="slots nine">${slotsHtml(player, 6, 15, small ? 56 : 76)}</ol>
             </section>
             <table class="facts">
                 <thead><tr><th></th><th>WRs</th><th>Tracks</th><th>Share of points</th></tr></thead>
@@ -310,8 +329,8 @@ function renderPlayer(player) {
                 </tbody>
             </table>
             <div class="sheet-actions">
-                ${player.t10 ? `<p>Top 3 on ${plural(player.t3, 'track')}, top 5 on ${player.t5}, top 10 on ${player.t10}.</p>` : ''}
-                ${player.i ? '<button class="plain-button" id="sheet-copy"><span>Copy link</span></button>' : ''}
+                ${player.t10 ? `<p>Top 3: ${player.t3} · Top 5: ${player.t5} · Top 10: ${player.t10}</p>` : ''}
+                ${player.i ? '<button class="plain-button" id="sheet-copy" type="button"><span>Copy link</span></button>' : ''}
             </div>
         </div>`;
 }
@@ -321,7 +340,7 @@ function parkOnSheet(player, spin) {
     picturesReady.then(() => {
         const canvas = $('#sheet-content .player-car');
         if (!canvas || opened !== player) return;
-        const colors = paint(player.k), sharp = Math.min(2, devicePixelRatio);
+        const colors = carStyle(player.k), sharp = Math.min(2, devicePixelRatio);
         Object.assign(canvas, { width: Math.round(canvas.clientWidth * sharp), height: Math.round(canvas.clientHeight * sharp) });
         try { pictures.turntable(canvas, colors, spin && !stillMotion.matches); }
         catch { canvas.outerHTML = carArt(colors, 240); }
@@ -397,7 +416,7 @@ function route() {
     if (item) return openSheet(item);
     closeSheet();
     if (name === 'player' && !id) return leaveSheet();     // reloaded on a player without an ID, so there's no telling who it was
-    $('#lost').textContent = name === 'track' ? "There's no track by that name here." : "That player isn't in the rankings right now.";
+    $('#lost').textContent = name === 'track' ? 'Track not found.' : 'Player not ranked.';
     $('#lost').hidden = false;
 }
 
@@ -479,10 +498,13 @@ $('#sheet').addEventListener('click', event => {
 });
 
 window.addEventListener('hashchange', route);
-let roadWidth = 0;
-new ResizeObserver(([entry]) => {
-    const width = Math.round(entry.contentRect.width), changed = roadWidth && width && width !== roadWidth;
-    roadWidth = width || roadWidth;
+// The flat road sets its own height, so only the 3D one has to follow a change in height.
+let roadSize = null;
+new ResizeObserver(([{ target, contentRect }]) => {
+    const size = { width: Math.round(contentRect.width), height: Math.round(contentRect.height) };
+    if (!size.width) return;
+    const changed = roadSize && (size.width !== roadSize.width || size.height !== roadSize.height && !target.classList.contains('flat'));
+    roadSize = size;
     if (changed && PLAYERS.length && page === 'rankings') renderRoad(false);
 }).observe($('#road'));
 addEventListener('DOMContentLoaded', route);

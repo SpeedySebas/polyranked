@@ -44,17 +44,40 @@ const PolyRules = (function () {
 
     // PolyTrack stores a car as 16 bytes: version, pattern, rims, exhaust, then four colors, blue byte first.
     const NO_PAINT = { body: '#555555', stripe: '#555555', frame: '#555555', rims: '#555555', pattern: 0 };
-    const paint = carStyle => {
-        if (!/^[A-Za-z0-9_-]{22}$/.test(carStyle || '')) return NO_PAINT;
-        const bytes = Array.from(atob(carStyle.replace(/-/g, '+').replace(/_/g, '/')), char => char.charCodeAt(0));
+    const NO_STYLE = { ...NO_PAINT, wheel: 0, exhaust: 0 };
+    const paint = carStyleRaw => {
+        if (!/^[A-Za-z0-9_-]{22}$/.test(carStyleRaw || '')) return NO_PAINT;
+        const bytes = Array.from(atob(carStyleRaw.replace(/-/g, '+').replace(/_/g, '/')), char => char.charCodeAt(0));
         if (bytes[0] !== 0) return NO_PAINT;
         const color = start => '#' + [bytes[start + 2], bytes[start + 1], bytes[start]].map(value => value.toString(16).padStart(2, '0')).join('');
         return { body: color(4), stripe: color(7), frame: color(10), rims: color(13), pattern: bytes[1] };
+    };
+    const carStyle = carStyleRaw => {
+        if (!/^[A-Za-z0-9_-]{22}$/.test(carStyleRaw || '')) return NO_STYLE;
+        const bytes = Array.from(atob(carStyleRaw.replace(/-/g, '+').replace(/_/g, '/')), char => char.charCodeAt(0));
+        if (bytes[0] !== 0) return NO_STYLE;
+        const base = paint(carStyleRaw);
+        return {
+            ...base,
+            pattern: bytes[1] >= 0 && bytes[1] < 16 ? bytes[1] : 0,
+            wheel: bytes[2] >= 0 && bytes[2] < 12 ? bytes[2] : 0,
+            exhaust: bytes[3] >= 0 && bytes[3] < 8 ? bytes[3] : 0,
+        };
     };
 
     // PolyTrack's daylight brightens paint: #ff8e00 looks yellow in the game. The flat car drawings use this. car3d.js has real lights.
     const DAYLIGHT = [1.27, 1.49, 1.75];
     const inDaylight = color => '#' + DAYLIGHT.map((light, index) => Math.min(255, Math.round(parseInt(color.slice(1 + index * 2, 3 + index * 2), 16) * light)).toString(16).padStart(2, '0')).join('');
+
+    // Both roads use the whole lineup, even when only the first few cars fit on screen.
+    // Round as the leaderboard does, including a mark if either end lands on it.
+    function ratingMarks(rows) {
+        if (!rows.length) return [];
+        const step = 500, high = Math.round(rows[0].rating), low = Math.round(rows.at(-1).rating);
+        const marks = [];
+        for (let value = Math.floor(high / step) * step; value >= low; value -= step) marks.push(value);
+        return marks;
+    }
 
     // Distances are measured back from the finish and sorted. Every car takes the lane with the most open road.
     const packLanes = (distances, carLength, gap) => {
@@ -101,7 +124,7 @@ const PolyRules = (function () {
         return number.toLocaleString('en-US') + ending;
     };
 
-    return { RULES, NO_PAINT, DAYLIGHT, trackWeight, pointsFor, slotShare, best6, best15, paint, inDaylight, packLanes, matchPlayer, ordinal };
+    return { RULES, NO_PAINT, NO_STYLE, DAYLIGHT, trackWeight, pointsFor, slotShare, best6, best15, paint, carStyle, inDaylight, ratingMarks, packLanes, matchPlayer, ordinal };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = PolyRules;

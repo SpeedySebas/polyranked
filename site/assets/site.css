@@ -63,28 +63,40 @@ button { cursor: pointer; }
 .modes button:active { background: var(--menu-press); }
 .modes button[aria-pressed="true"] { background: #fff; color: var(--edge); }
 
-/* The 3D road. Its scene starts at the top of the page and the text sits on it. */
+/* The 3D track. On wide screens it starts up beside the headline, where the wall ride stands, and the loop passes under the
+   buttons. In a low window the track shrinks, so #1 is in view before you scroll. */
+[data-section="rankings"] { --road: min(108vw, 555px); }
+[data-section="rankings"] .headline { pointer-events: none; }
+[data-section="rankings"] .headline h1, .modes { pointer-events: auto; }
 .top, .headline { position: relative; z-index: 2; }
-.headline { pointer-events: none; }
 .headline h1 { width: fit-content; }
-.headline h1, .headline .modes { pointer-events: auto; }
-.road { position: relative; min-height: calc(36 * min(14.5px, 100vw / 112)); overflow-x: clip; }
-.road:not(.flat) { margin-top: calc(-1 * var(--text-height, 0px)); }
+.road { position: relative; height: var(--road); overflow: hidden; }
+@media (min-width: 1000px) {
+    [data-section="rankings"] { --road: max(520px, min(57.8vw, 100vh - 80px, (100vh - 290px) / .75)); }
+    .road:not(.flat) { margin-top: max(-225px, -0.25 * var(--road)); }
+    #headline { max-width: calc(50vw + 0.38 * var(--road) - max(24px, 50vw - 590px) - 20px); font-size: min(52px, 4.2vw, 6.2vh); }
+}
 .road-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.road:not(.flat) .car { transition: none; }
-.road:not(.flat) .car::before { content: ""; position: absolute; left: -23px; top: -15px; width: 46px; height: 30px; clip-path: var(--hit-area, none); }
-.car-tag { position: absolute; left: 0; top: 0; padding: 0 8px; background: var(--edge); color: #fff; font-size: 14px; font-weight: 600; line-height: 23px; white-space: nowrap; }
-.car-tag bdi { display: inline-block; max-width: 170px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
-.car-pole { position: absolute; left: -1px; top: calc(-1 * var(--pole)); box-sizing: border-box; width: 2px; height: var(--pole); border: 0 solid var(--edge); pointer-events: none; }
-.car.below .car-pole { top: 0; }
-.car.quiet .car-tag, .car.quiet .car-pole, .driving .car-tag, .driving .car-pole { visibility: hidden; }
-.car:hover .car-tag, .car:focus-visible .car-tag { visibility: visible; background: var(--checkpoint); color: var(--edge); }
-.car:hover .car-pole, .car:focus-visible .car-pole { visibility: visible; border-color: var(--checkpoint); }
+.road-marks { position: absolute; inset: 0; pointer-events: none; }
+.road-mark { position: absolute; transform: translate(-50%, -50%); padding: 1px 6px; background: var(--checkpoint); color: var(--edge); font: 800 12px/1.3 var(--display); white-space: nowrap; }
+.road:not(.flat) .cars { position: absolute; inset: 0; pointer-events: none; }
+.road:not(.flat) .car { transition: none; pointer-events: auto; }
+.road:not(.flat) .car::before { content: ""; position: absolute; left: -24px; top: -14px; width: 48px; height: 28px; }
+.car-tag { position: absolute; z-index: 1; left: 0; top: 0; display: inline-flex; align-items: center; gap: 5px; max-width: 166px; padding: 0 7px; background: var(--edge); color: #fff; font-size: 13px; font-weight: 700; line-height: 21px; white-space: nowrap; }
+.car-tag b { flex: none; font-family: var(--display); font-weight: 700; color: var(--checkpoint); }
+.car-tag bdi { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.car-pole { position: absolute; left: -1px; width: 2px; background: var(--edge); pointer-events: none; }
+.car.first .car-tag { max-width: 260px; font-size: 18px; line-height: 28px; }
+.driving .car-tag, .driving .car-pole, .driving .road-marks { visibility: hidden; }
+.road:not(.flat) .car:focus-visible { outline: none; }
+.car:hover .car-tag, .car:focus-visible .car-tag { z-index: 2; background: var(--checkpoint); color: var(--edge); }
+.car:hover .car-pole, .car:focus-visible .car-pole { background: var(--checkpoint); }
+.car:hover .car-tag b, .car:focus-visible .car-tag b { color: var(--edge); }
 
 /* The flat road */
-.road.flat { overflow: hidden; background: var(--asphalt); min-height: 0; }
+.road.flat { background: var(--asphalt); }
 .road-art { position: absolute; inset: 0; display: block; }
-.road-art text { font: 800 17px/1 var(--text); fill: #fff; }
+.road-art text { font: 800 16px/1 var(--display); fill: #fff; }
 .cars { list-style: none; margin: 0; padding: 0; }
 .car { position: absolute; left: 0; top: 0; display: block; color: #fff; text-decoration: none; transition: transform 1.1s cubic-bezier(.25, .7, .25, 1); }
 .car-art { display: block; }
@@ -100,8 +112,11 @@ button { cursor: pointer; }
 .road.upright .car-name bdi { max-width: var(--name-room); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .road.still .car { transition: none; }
 .road-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 24px; padding-top: 8px; font-size: 16px; font-weight: 600; }
-.road-rest svg { margin-right: 4px; }
+.road-rest { display: flex; align-items: center; gap: 8px; }
 .road.upright + .road-foot svg { transform: rotate(-90deg); }
+.road:not(.flat) + .road-foot, .road:not(.flat) + .road-foot .road-rest { flex-direction: row-reverse; }      /* this road comes in from the right */
+.road:not(.flat) + .road-foot svg { transform: scaleX(-1); }
+.road:not(.flat) + .road-foot .countdown { margin-right: auto; }
 
 /* The leaderboard. Its rows are modeled on the ones in PolyTrack: a navy slab with a cut corner, the player's car on
    a tile, and a lighter fill that runs in from the left. Here the fill also shows how close they are to the leader. */
@@ -190,38 +205,40 @@ button { cursor: pointer; }
 /* Player and track sheets */
 .sheet { width: min(960px, 100%); max-width: none; max-height: 100dvh; margin: auto; padding: 0; border: 0; background: var(--menu-deep); color: #fff; overflow: auto; overscroll-behavior: contain; }
 .sheet::backdrop { background: rgb(22 28 45 / .8); }
-.sheet-top { position: relative; display: flex; align-items: center; gap: 10px; padding: 10px 28px 10px 12px; border: solid var(--edge); border-width: 8px 0; background: var(--asphalt); }
-.sheet-top::before, .sheet-top::after { content: ""; position: absolute; left: 0; right: 0; height: 5px; border-top: 5px dashed #fff; background: var(--kerb); }
-.sheet-top::before { top: 0; }
-.sheet-top::after { bottom: 0; }
-.player-car { flex: none; width: 380px; height: 216px; cursor: grab; touch-action: pan-y; }
+.sheet-top { position: relative; display: flex; align-items: center; gap: 16px; padding: 14px 64px 14px 16px; border-bottom: 2px solid var(--edge); background: var(--asphalt); }
+.sheet-title { min-width: 0; }
+.player-car { flex: none; width: 340px; height: 196px; cursor: grab; touch-action: pan-y; }
 .player-car:active { cursor: grabbing; }
-.sheet-top svg { flex: none; width: 240px; height: auto; margin: 30px 40px; }
+.sheet-top svg:not(.sheet-close svg) { flex: none; width: 240px; height: auto; margin: 20px 28px; }
 .sheet-top h2 { font-size: 40px; font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; }
 .sheet-top h2:focus { outline: none; }
-.sheet-top p { margin-top: 4px; font-size: 20px; font-weight: 600; }
-.sheet-close { margin: 16px 0 0 auto; align-self: flex-start; }
+.sheet-top p { margin-top: 4px; font-size: 19px; font-weight: 600; }
+.sheet-close { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: var(--edge); color: #fff; }
+.sheet-close:hover { background: var(--menu-hover); }
+.sheet-close:active { background: var(--menu-press); }
+.sheet-close:focus-visible { outline: 3px solid var(--checkpoint); outline-offset: 2px; }
 .plain-button { flex: none; border: 0; padding: 0 18px; height: 42px; background: var(--menu); color: #fff; font-weight: 700; transform: skewX(-12deg); }
 .plain-button span { display: block; transform: skewX(12deg); }
 .plain-button:hover { background: var(--menu-hover); }
 .plain-button:active { background: var(--menu-press); }
-.sheet-body { padding: 26px 28px 34px; }
-.sheet-body > * + * { margin-top: 30px; }
-.sheet-body h3 { font-size: 22px; font-weight: 800; }
-.sheet-body .summary { font-size: 23px; line-height: 1.35; font-weight: 600; }
+.sheet-body { padding: 24px 28px 36px; }
+.sheet-body > * + * { margin-top: 26px; }
+.sheet-body h3 { font-size: 21px; font-weight: 800; }
+.sheet-body .summary { font-size: 20px; line-height: 1.35; font-weight: 600; }
 .sheet-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
 
-.slots { display: grid; gap: 16px 10px; margin: 12px 0 0; padding: 0; list-style: none; }
-.slots.six { grid-template-columns: repeat(6, 1fr); }
-.slots.nine { grid-template-columns: repeat(9, 1fr); }
+.slots { display: grid; gap: 14px 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+.slots.six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.slots.nine { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+.slot { min-width: 0; }
 .slot-map { display: grid; place-items: center; width: 100%; aspect-ratio: 1; overflow: hidden; }
 .slot-map.Summer { background: var(--grass); }
 .slot-map.Desert { background: var(--desert-ground); }
 .slot-map.Winter { background: var(--menu-hover); }
 .slot-map.empty { border: 2px dashed var(--asphalt); }
-.slot a { text-decoration: none; }
+.slot a { display: block; text-decoration: none; }
 .slot a:hover p:nth-of-type(1) { text-decoration: underline; text-underline-offset: 3px; }
-.slot p { margin-top: 6px; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
+.slot p { margin-top: 6px; font-size: 14px; line-height: 1.28; overflow-wrap: anywhere; }
 .slot p + p { margin-top: 2px; color: var(--quiet); }
 .slot .where { font-weight: 800; }
 .slots.nine p { font-size: 13px; }
@@ -349,12 +366,12 @@ body[data-live-loading] .needs-data { display: none; }
     .wall { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .intro { display: block; }
     .intro .player-car { margin: 0 0 10px -20px; }
-    .sheet-top:not(.track-top) { padding-right: 20px; }
-    .sheet-top .player-car { width: 300px; height: 176px; }
+    .sheet-top:not(.track-top) { padding-right: 60px; }
+    .sheet-top .player-car { width: 280px; height: 164px; }
     .sheet-top h2 { font-size: 32px; }
     .headline h1 { font-size: 40px; }
-    .slots.six { grid-template-columns: repeat(3, 1fr); }
-    .slots.nine { grid-template-columns: repeat(5, 1fr); }
+    .slots.six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .slots.nine { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
 @media (max-width: 800px) {
@@ -439,21 +456,26 @@ body[data-live-loading] .needs-data { display: none; }
     .board .first .tile { width: 102px; }
     .pages button { height: 44px; }
     .pages button:first-child, .pages button:last-child { flex-grow: 1.9; }
-    .sheet-top { display: block; padding: 8px 16px 20px; }
-    .sheet-top .player-car, .intro .player-car { display: block; width: 100%; height: 190px; }
-    .sheet-top svg { width: 176px; margin: 34px 0 20px; }
-    .sheet-top h2 { font-size: 29px; }
-    .sheet-top p { font-size: 18px; }
-    .sheet-close { position: absolute; right: 18px; top: 18px; margin: 0; }
-    .sheet-body { padding: 20px 16px 28px; }
-    .sheet-body .summary { font-size: 19px; }
+    .car-tag { max-width: 138px; padding: 0 6px; font-size: 12px; line-height: 19px; }
+    .car.first .car-tag { max-width: 190px; font-size: 15px; line-height: 24px; }
+    .sheet-top { display: block; padding: 16px 16px 16px; }
+    .sheet-top .player-car, .intro .player-car { display: block; width: 100%; height: 164px; }
+    .sheet-top svg:not(.sheet-close svg) { width: 160px; margin: 16px 0 12px; }
+    .sheet-top h2 { font-size: 28px; }
+    .sheet-top p { font-size: 17px; }
+    .sheet-close { top: 10px; right: 10px; width: 38px; height: 38px; }
+    .sheet-body { padding: 18px 16px max(32px, env(safe-area-inset-bottom)); }
+    .sheet-body > * + * { margin-top: 22px; }
+    .sheet-body .summary { font-size: 17px; }
     .facts .narrow { display: none; }
     .facts { font-size: 15px; }
     .facts th, .facts td { padding-left: 9px; padding-right: 4px; }
     .facts td:last-child { padding-right: 14px; }
-    .slots.nine { grid-template-columns: repeat(3, 1fr); }
+    .slots.six { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 8px; }
+    .slots.six p { font-size: 13px; line-height: 1.25; padding-right: 2px; }
+    .slots.nine { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
     .slots.nine .slot-map { aspect-ratio: 3 / 2; }
-    .slots.nine p { font-size: 14px; }
+    .slots.nine p { font-size: 13px; line-height: 1.25; padding-right: 2px; }
 }
 
 @media (max-width: 360px) {

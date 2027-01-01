@@ -1,469 +1,464 @@
-// The 3D road at the top of the Rankings page. The track is built from the pieces listed in ROUTES.
-// road-flat.js draws the same rows as a flat road and takes over when a browser can't do 3D.
+// The 3D track at the top of the Rankings page, with the top players' cars on it. track.js lays the track itself.
+// road-flat.js draws the same rows as a flat road when a browser can't run 3D.
 import * as THREE from './three.module.min.js?v=ASSET_VERSION';
-import { makeCar, addSunlight, openGraphics, CAR_LENGTH, DAYLIGHT } from './car3d.js?v=ASSET_VERSION';
+import { loadCarAssets, makeCar, addSunlight, openGraphics, CAR_LENGTH, CAR_WIDTH, CAR_GROUND_OFFSET } from './car3d.js?v=ASSET_VERSION';
+import { loadTrackModels, buildTrack, wideTrack, tallTrack } from './track.js?v=ASSET_VERSION';
 
-// PolyTrack's own colors, as they look on level ground in daylight.
-const COLOR = { road: '#617284', barrier: '#15181f', under: '#2a303a', red: '#d12929', white: '#f4f4f4', yellow: '#e2c026', navy: '#28346a', navyTop: '#334b77', pillar: '#4a5666' };
-const LANE = 2.15;           // lane width in car units (about a meter)
-const RUNOUT = 7;            // road after the finish line
-const LEAD_IN = 104;         // road before the last parked car, most of it off the screen
-const SHIFT = 7.6;           // how far a loop moves the road sideways
+// PolyTrack's default sun and the color of its summer ground. Lit by that sun, the ground is exactly --grass in site.css.
+const SUN = new THREE.Vector3(0.559, 0.78, 0.829).multiplyScalar(200);
+const GROUND = '#355638';
 
-/* ---------- Laying the route ---------- */
-
-const straight = (length, rise = 0) => ({ length, rise });
-const turn = (degrees, radius, rise = 0, bank = 0) => ({ length: bend(radius, Math.abs(degrees)), degrees, radius, rise, bank });
-const loop = (radius, shift) => ({ length: 2 * Math.PI * radius, loop: radius, shift, rise: 0 });
-const bend = (radius, degrees) => radius * degrees * Math.PI / 180;
-const ease = t => t * t * (3 - 2 * t);
-
-// Lays pieces end to end and returns the road as evenly spaced points, each with its direction, up and right.
-function layRoute(from, pieces) {
-    const raw = [];
-    let position = new THREE.Vector3(...from), angle = 0, looped = 0;
-    for (const piece of pieces) {
-        const steps = Math.max(2, Math.ceil(piece.length / 0.25));
-        const forward = new THREE.Vector3(Math.cos(angle), 0, -Math.sin(angle));
-        const right = new THREE.Vector3(Math.sin(angle), 0, Math.cos(angle));
-        const side = Math.sign(piece.degrees || 0);     // 1 turns left, -1 turns right
-        const sweep = (piece.degrees || 0) * Math.PI / 180;
-        const place = t => {
-            const point = position.clone(), up = new THREE.Vector3(0, 1, 0);
-            if (piece.loop) {
-                const round = t * 2 * Math.PI;
-                point.addScaledVector(forward, piece.loop * Math.sin(round)).addScaledVector(right, piece.shift * ease(t));
-                point.y += piece.loop * (1 - Math.cos(round));
-                up.set(0, Math.cos(round), 0).addScaledVector(forward, -Math.sin(round));
-            } else if (piece.radius) {
-                const turned = Math.abs(sweep) * t;
-                point.addScaledVector(forward, piece.radius * Math.sin(turned)).addScaledVector(right, -side * piece.radius * (1 - Math.cos(turned)));
-                const inward = new THREE.Vector3(Math.sin(angle + sweep * t), 0, Math.cos(angle + sweep * t)).multiplyScalar(-side);
-                up.addScaledVector(inward, Math.tan(piece.bank) * ease(Math.min(1, t * 4, (1 - t) * 4)));
-            } else point.addScaledVector(forward, piece.length * t);
-            point.y += piece.rise * ease(t);
-            if (piece.loop) looped = ease(t);
-            return { point, up, narrow: piece.loop ? ease(Math.min(1, t * 5, (1 - t) * 5)) : 0, looped };
-        };
-        for (let step = raw.length ? 1 : 0; step <= steps; step++) raw.push(place(step / steps));
-        position = raw.at(-1).point.clone();
-        angle += sweep;
-    }
-    let length = 0;
-    raw.forEach((entry, index) => { if (index) length += entry.point.distanceTo(raw[index - 1].point); entry.along = length; });
-    const between = along => {
-        let low = 0, high = raw.length - 1;
-        while (high - low > 1) { const middle = low + high >> 1; if (raw[middle].along <= along) low = middle; else high = middle; }
-        const a = raw[low], b = raw[high], mix = Math.min(1, Math.max(0, (along - a.along) / (b.along - a.along || 1)));
-        const forward = b.point.clone().sub(a.point).normalize();
-        const up = a.up.clone().lerp(b.up, mix);
-        up.addScaledVector(forward, -up.dot(forward)).normalize();
-        return { point: a.point.clone().lerp(b.point, mix), forward, up, right: forward.clone().cross(up), narrow: a.narrow + (b.narrow - a.narrow) * mix, looped: a.looped + (b.looped - a.looped) * mix };
-    };
-    return { length, at: along => between(Math.min(length, Math.max(0, along))) };
-}
-
-// Wide screens: in from the left, round the far turn and back to a finish under the headline.
-// The loop goes before or after the far turn, wherever nobody is parked. With no room for one, an S-bend goes there instead.
-// `home` is the last straight. It's shorter after the S-bend, which already covers some of that distance.
-const wideRoute = ({ size, near, home } = { home: 35 }) => [
-    straight(118), straight(13, 2.2), straight(13, -2.2),
-    ...(size && near ? [straight(29), loop(size, -SHIFT), straight(4)] : [straight(33)]),
-    turn(180, 10, 3.2, 0.32),
-    ...(size && near ? [] : size ? [straight(2), loop(size, SHIFT), straight(2)] : [turn(-35, 21), turn(35, 21)]),
-    turn(-10, 60, 0.9), turn(10, 60, 0.9), straight(home, 0.5),
-];
-// Phones: a climb with three hairpins, and room for ten cars.
-const tallRoute = () => [straight(66), turn(180, 6.2, 2.2, 0.25), straight(12, 0.6), turn(-180, 6.2, 2.2, 0.25), straight(12, 0.6), turn(180, 6.2, 2.2, 0.25), straight(16, 0.6)];
-
-// view: units across the screen. tilt and distance: where the camera is. leadIn: road before the last parked car.
-// lanes: the usual width of the road. most: the widest it can get before the turns are too tight for it.
-const ROUTES = {
-    wide: { view: 112, tilt: 38, distance: 160, lanes: 4, most: 6, from: [-144, 0.35, 11], pieces: wideRoute, leadIn: LEAD_IN },
-    tall: { view: 36, tilt: 42, distance: 105, lanes: 3, most: 4, from: [-60, 0.35, 18.6], pieces: tallRoute, leadIn: 47 },
+// Where the camera stands for each track. Angles are in degrees and sizes in the game's units.
+// The stage always shows at least 'across' by 'down' around 'center', and the number of cars grows with the track's size on screen.
+const VIEWS = {
+    wide: { lay: wideTrack, yaw: -14, tilt: 31, distance: 187, center: [4, -1, 1], across: 173, down: 100, reach: 130, cars: 3.6 },
+    tall: { lay: tallTrack, yaw: -9, tilt: 30, distance: 168, center: [-5, 30, -1], across: 62, down: 67, reach: 75, cars: 1.65 },
 };
+const wideScreen = matchMedia('(min-width: 1000px)');      // site.css changes the stage at the same width
 
-// The biggest loop that fits where no car is parked. `back` is how far behind the leader each car is, from 0 to 1.
-function findLoop(back) {
-    for (let size = 7; size >= 4.8; size -= 0.3) for (const home of [60, 57, 54, 51, 63, 48]) for (const near of [false, true]) {
-        const pieces = wideRoute({ size, near, home }), length = pieces.reduce((sum, piece) => sum + piece.length, 0.8);
-        const after = pieces.slice(pieces.findIndex(piece => piece.loop) + 1).reduce((sum, piece) => sum + piece.length, 0);
-        const usable = length - RUNOUT - 2 - LEAD_IN, end = after - RUNOUT, start = end + 2 * Math.PI * size;
-        if (back.every(share => share * usable + CAR_LENGTH + 0.6 < end || share * usable > start + 0.6)) return { size, near, home };
-    }
+const ROOF = 1;                 // height of a car
+const KERB = 6.1;               // from the middle of the road to the kerb
+const KERB_TOP = 1;             // just above the wall along it
+const STEEPEST = -0.1;          // cars may stand on a wall, but not past it
+// Try full car spacing for plates first. On crowded bends, let them share the gap between cars.
+// Each pair sets how much of the spacing is even (the rest follows ratings), then how much room a plate takes.
+const SPACING = [[0.8, 1], [0.8, 0.1], [0.6, 0.1], [1, 1], [0.7, 0.5], [0.9, 0.5]];
+const RUN_UP = 170;             // how far back the cars start when they drive in
+const DRIVE_TIME = 2600;
+const radians = degrees => degrees * Math.PI / 180;
+
+// How much two boxes overlap, or come closer than 'room'. Boxes are [left, top, right, bottom].
+const overlap = (a, b, room = 0) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0]) + room) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]) + room);
+
+// Reads a value off a list of points, filling in between them. The points run from low to high in 'from'.
+function between(points, from, to, value) {
+    const next = points.findIndex(point => point[from] >= value);
+    if (next <= 0) return points[next < 0 ? points.length - 1 : 0][to];
+    const a = points[next - 1], b = points[next];
+    return b[from] === a[from] ? b[to] : a[to] + (b[to] - a[to]) * (value - a[from]) / (b[from] - a[from]);
 }
 
-/* ---------- Building the track ---------- */
-
-// The paint that shows up as this color once the daylight is on it.
-const paintFor = seen => { const { r, g, b } = new THREE.Color(seen); return { r: r / DAYLIGHT.r, g: g / DAYLIGHT.g, b: b / DAYLIGHT.b }; };
-
-// Collects flat-colored faces and turns them into one mesh.
-class Faces {
-    constructor() { this.points = []; this.colors = []; this.normals = []; }
-    quad(a, b, c, d, color, normals = null) {
-        const tint = paintFor(color), flat = b.clone().sub(a).cross(c.clone().sub(a)).normalize();
-        for (const index of [0, 1, 2, 0, 2, 3]) {
-            const point = [a, b, c, d][index], normal = normals ? normals[index] : flat;
-            this.points.push(point.x, point.y, point.z); this.colors.push(tint.r, tint.g, tint.b); this.normals.push(normal.x, normal.y, normal.z);
+// The spots where a name can go. It can sit higher or slide sideways, but its pole always drops straight onto its own car.
+// Covering another car costs a lot, so names on a crowded road spread out and the rest stay low and centered.
+function nameSpots({ x, y, car, width, height }, cars, text, edge) {
+    const spots = [], margin = wideScreen.matches ? 12 : 4;    // room for the camera to lean
+    for (let level = 0; level < 10; level++) {
+        for (const shift of [0, -0.2, 0.2, -0.42, 0.42]) {
+            const bottom = car[1] - 7 - 9 * level, left = x + (shift - 0.5) * width;
+            const box = [left, bottom - height, left + width, bottom], pole = [x - 2, bottom, x + 2, y];
+            let cost = 7 * level + 14 * Math.abs(shift);
+            if (left < margin || box[2] > edge - margin || box[1] < 4) cost += 1000;
+            for (const other of cars) {
+                if (other === car) continue;
+                const over = overlap(box, other, 3);
+                if (over) cost += 120 + over;
+                if (overlap(pole, other)) cost += 80;
+            }
+            for (const thing of text) if (overlap(box, thing, 2)) cost += 80;
+            spots.push({ box, pole, cost });
         }
     }
-    // A box set on a frame: center, size across (right), up and along (forward).
-    box(center, { right, up, forward }, [width, height, depth], color, topColor = color) {
-        const corner = (i, j, k) => center.clone().addScaledVector(right, i * width / 2).addScaledVector(up, j * height / 2).addScaledVector(forward, k * depth / 2);
-        const [a, b, c, d, e, f, g, h] = [corner(-1, -1, 1), corner(1, -1, 1), corner(1, 1, 1), corner(-1, 1, 1), corner(-1, -1, -1), corner(1, -1, -1), corner(1, 1, -1), corner(-1, 1, -1)];
-        this.quad(d, c, b, a, color); this.quad(g, h, e, f, color); this.quad(c, g, f, b, color); this.quad(h, d, a, e, color); this.quad(h, g, c, d, topColor); this.quad(a, b, f, e, color);
-    }
-    mesh() {
-        const shape = new THREE.BufferGeometry();
-        shape.setAttribute('position', new THREE.Float32BufferAttribute(this.points, 3));
-        shape.setAttribute('color', new THREE.Float32BufferAttribute(this.colors, 3));
-        shape.setAttribute('normal', new THREE.Float32BufferAttribute(this.normals, 3));
-        const mesh = new THREE.Mesh(shape, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide }));
-        mesh.castShadow = mesh.receiveShadow = true;
-        return mesh;
-    }
+    return spots;
 }
 
-const WORLD = { right: new THREE.Vector3(1, 0, 0), up: new THREE.Vector3(0, 1, 0), forward: new THREE.Vector3(0, 0, 1) };
+const IN_THE_WAY = 78;          // a spot that costs more than this covers or crosses something
 
-const PLATE = [5.2, 2.1];     // width and height of a sign
-function sign(text) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 256; canvas.height = 104;
-    const pen = canvas.getContext('2d');
-    pen.fillStyle = COLOR.yellow; pen.fillRect(0, 0, 256, 104);
-    pen.fillStyle = '#161c2d'; pen.font = '800 82px Overpass, sans-serif'; pen.textAlign = 'center'; pen.textBaseline = 'middle';
-    pen.fillText(text, 128, 58);
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.anisotropy = 8;
-    const plate = new THREE.Mesh(new THREE.PlaneGeometry(...PLATE), new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide }));
-    plate.castShadow = true;
-    return plate;
-}
-
-const spot = (frame, across, high) => frame.point.clone().addScaledVector(frame.right, across).addScaledVector(frame.up, high);
-
-function buildTrack(route, width, finishAt, marks, tilt) {
-    const track = new THREE.Group(), faces = new Faces(), half = width(route.at(finishAt));
-    // The road's cross-section, left half: how far across (from the edge or the middle), how high, and the color between points.
-    const slice = frame => {
-        const edge = width(frame);
-        const points = [[edge - 0.55, 0.02], [edge, 0.02], [edge, 0.5], [edge + 0.45, 0.5], [edge + 0.45, -0.45]];
-        return { frame, left: points.map(([x, y]) => spot(frame, -x, y)), right: points.map(([x, y]) => spot(frame, x, y)) };
+// Picks one of its spots for every name and plate, so that none of them covers another or gets crossed by a pole.
+// 'stuck' counts the ones that are still in the way of something.
+function arrange(labels) {
+    const crossed = (pole, box) => pole && overlap(pole, box, 4) ? 150 : 0;
+    const clash = (a, b) => {
+        const over = overlap(a.box, b.box, 4);
+        return (over && 100 + over) + crossed(a.pole, b.box) + crossed(b.pole, a.box);
     };
-    const count = Math.ceil(route.length);
-    let last = slice(route.at(0));
-    for (let step = 1; step <= count; step++) {
-        const next = slice(route.at(step * route.length / count));
-        const kerb = Math.floor((step - 1) / 2) % 2 ? COLOR.red : COLOR.white;
-        faces.quad(last.left[0], last.right[0], next.right[0], next.left[0], COLOR.road, [last.frame.up, last.frame.up, next.frame.up, next.frame.up]);
-        for (const side of ['left', 'right']) [kerb, COLOR.barrier, COLOR.barrier, COLOR.barrier].forEach((color, index) => faces.quad(last[side][index], last[side][index + 1], next[side][index + 1], next[side][index], color));
-        faces.quad(last.left[4], last.right[4], next.right[4], next.left[4], COLOR.under);
-        last = next;
-    }
-    faces.box(spot(last.frame, 0, 0.1), last.frame, [2 * half + 0.9, 1.1, 0.5], COLOR.barrier);
+    // Labels that can't reach each other don't need comparing.
+    const reach = labels.map(({ spots }) => spots.flatMap(({ box, pole }) => pole ? [box, pole] : [box])
+        .reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]));
+    const near = labels.map(() => []);
+    labels.forEach((a, i) => labels.slice(0, i).forEach((b, j) => {
+        if (!overlap(reach[i], reach[j], 4)) return;
+        const table = a.spots.map(p => b.spots.map(q => clash(p, q)));
+        near[i].push([j, (p, q) => table[p][q]]);
+        near[j].push([i, (p, q) => table[q][p]]);
+    }));
 
-    // Pillars under the raised parts, and navy blocks under the finish.
-    const ground = (point, size, top, color, topColor) => faces.box(new THREE.Vector3(point.x, top / 2, point.z), WORLD, [size, top, size], color, topColor);
-    for (let along = 4; along < finishAt - 8; along += 11) {
-        const frame = route.at(along);
-        if (frame.point.y > 1.6 && frame.up.y > 0.8 && !frame.narrow) for (const side of [-1, 1]) {
-            const top = spot(frame, side * (width(frame) - 1.4), -0.6);
-            if (top.y > 0.8) ground(top, 0.9, top.y, COLOR.pillar);
+    let seed = 1;
+    const random = below => Math.floor((seed = seed * 16807 % 2147483647) / 2147483647 * below);
+    const clashes = (pick, i, p) => near[i].reduce((sum, [j, cost]) => sum + cost(p, pick[j]), 0);
+    let best = labels.map(() => 0), lowest = Infinity, stuck = [];
+    for (let round = 0; round < (stuck.length ? 24 : 6); round++) {
+        // Shake up a few neighbors, then let every label take its cheapest spot until nothing moves. Labels that are still in
+        // the way of something get shaken first.
+        const pick = best.slice(), from = stuck.length ? stuck[random(stuck.length)] - random(5) : random(labels.length);
+        if (round) for (let i = Math.max(0, from); i < Math.min(labels.length, from + 5); i++) pick[i] = random(labels[i].spots.length);
+        for (let pass = 0, moved = true; moved && pass < 20; pass++) {
+            moved = false;
+            labels.forEach((label, i) => {
+                let low = label.spots[pick[i]].cost + clashes(pick, i, pick[i]) - 0.01;
+                label.spots.forEach((spot, p) => {
+                    const cost = spot.cost >= low ? Infinity : spot.cost + clashes(pick, i, p);
+                    if (cost < low) { low = cost; pick[i] = p; moved = true; }
+                });
+            });
+        }
+        const costs = labels.map((label, i) => [label.spots[pick[i]].cost, clashes(pick, i, pick[i])]);
+        const total = costs.reduce((sum, [own, shared]) => sum + own + shared / 2, 0);
+        if (total < lowest) {
+            lowest = total;
+            best = pick;
+            stuck = labels.map((_, i) => i).filter(i => costs[i][1] || costs[i][0] > IN_THE_WAY);
         }
     }
-    const end = route.at(finishAt + RUNOUT / 2 - 1.5), deck = end.point.y - 0.5;
-    faces.box(end.point.clone().setY(deck / 2), { ...end, up: WORLD.up }, [2 * half + 3.4, deck, RUNOUT + 7], COLOR.navy, COLOR.navyTop);
-
-    // Yellow checkpoint gates every 500 points, each with its number on the far side.
-    const gate = (along, color, high, thick) => {
-        const frame = route.at(along), edge = width(frame) + 0.22;
-        for (const side of [-1, 1]) faces.box(spot(frame, side * edge, high / 2), frame, [0.22, high, 0.22], COLOR.barrier);
-        faces.box(spot(frame, 0, high), frame, [2 * edge + 0.3, thick, thick], color);
-        return { frame, edge };
-    };
-    const signs = [];
-    for (const { along, text } of marks) {
-        const line = route.at(along);
-        faces.box(spot(line, 0, 0.03), line, [2 * width(line) - 1.1, 0.03, 0.5], COLOR.yellow);
-        if (line.narrow) continue;      // no room for a gate inside the loop
-        const { frame, edge } = gate(along, COLOR.yellow, 3.1, 0.34);
-        const far = frame.right.z < 0 ? 1 : -1, plate = sign(text);
-        plate.position.copy(spot(frame, far * edge, 4.1));
-        plate.rotation.x = -tilt * 0.6;
-        track.add(plate);
-        signs.push(plate);
-    }
-
-    // Checkered line and a red gate at the finish.
-    const square = 2 * (half - 0.55) / 12;
-    for (let row = 0; row < 2; row++) for (let step = 0; step < 12; step++) {
-        faces.box(spot(route.at(finishAt + (row + 0.5) * square), -half + 0.55 + (step + 0.5) * square, 0.03), route.at(finishAt), [square, 0.03, square], (row + step) % 2 ? COLOR.white : COLOR.barrier);
-    }
-    gate(finishAt + square, COLOR.red, 4.6, 0.5);
-    track.add(faces.mesh());
-    return { track, signs };
+    return { spots: labels.map((label, i) => label.spots[best[i]]), stuck: stuck.length };
 }
 
-/* ---------- The scene ---------- */
-
-// stage: the element to fill. list: an <ol> for the links. keepClear: boxes that name tags must stay out of.
-export async function createRoad({ stage, list, keepClear, packLanes, still }) {
+export async function createRoad({ stage, list, still, keepClear }) {
     const renderer = openGraphics();
+    const font = name => document.fonts.load(`700 13px ${name}`).catch(() => {});
+    const [, models] = await Promise.all([loadCarAssets(), loadTrackModels(), font('Overpass'), font('Tektur')]);
     renderer.shadowMap.autoUpdate = false;
     const canvas = renderer.domElement;
     canvas.className = 'road-canvas';
-    canvas.setAttribute('aria-hidden', 'true');
-    stage.prepend(canvas);
-    await Promise.all(['800 82px Overpass', '700 14px Overpass'].map(font => document.fonts.load(font)));
+    const plates = document.createElement('div');
+    plates.className = 'road-marks';
+    for (const layer of [canvas, plates]) layer.setAttribute('aria-hidden', 'true');
+    stage.prepend(canvas, plates);
 
-    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(20, 1, 10, 900);
-    const sun = addSunlight(scene, new THREE.Vector3(-34, 78, 46), stage.clientWidth < 700 ? 2048 : 4096);
-    sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
-    const grass = new THREE.Mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ color: '#092024', opacity: 0.83 }));
-    grass.receiveShadow = true;
-    scene.add(grass);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(30, 1, 20, 1500);
+    const sun = addSunlight(scene, SUN, wideScreen.matches ? 4096 : 2048);
+    sun.shadow.normalBias = 0.11;
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: GROUND }));
+    ground.receiveShadow = true;
+    scene.add(ground);
 
+    const views = {};
     const cars = new Map();
-    let rows = [], route = null, track = null, signs = [], width = null, layout = '', finishAt = 0, spec = null, size = 1, frameWanted = 0;
     const look = { yaw: 0, tilt: 0, wantYaw: 0, wantTilt: 0 };
+    let view = null, parked = [], pinned = [], lineup = '', drive = null, frameWanted = 0;
 
-    const drop = object => object.traverse(part => { part.geometry?.dispose(); if (part.material) { part.material.map?.dispose(); part.material.dispose(); } });
-
-    // Picks the route for this screen and fits the road to these rows.
-    function plan() {
-        spec = stage.clientWidth < 700 ? ROUTES.tall : ROUTES.wide;
-        const lead = rows[0].rating, spread = Math.max(1, lead - rows.at(-1).rating), back = rows.map(row => (lead - row.rating) / spread);
-        const gap = spec === ROUTES.wide ? findLoop(back) : undefined;
-        route = layRoute(spec.from, spec.pieces(gap));
-        finishAt = route.length - RUNOUT;
-        const scale = finishAt - 2 - spec.leadIn;
-        rows.forEach((row, index) => { row.along = finishAt - 0.4 - CAR_LENGTH / 2 - back[index] * scale; });
-
-        // The road is as wide as its busiest spot needs. Nobody parks in the loop, so it can change width there.
-        // When a pack won't fit side by side, everyone gets a smaller car.
-        const after = rows.filter(row => route.at(row.along).looped > 0.5), before = rows.filter(row => !after.includes(row));
-        const pack = () => [before, after].map(group => ({ group, ...packLanes(group.map(row => finishAt - row.along), CAR_LENGTH * size, 0.6 * size) }));
-        size = 1;
-        let packed = pack();
-        while (size > 0.6 && packed.some(({ count }) => count * size > spec.most)) { size -= 0.08; packed = pack(); }
-        const halves = packed.map(({ group, count, lanes }) => {
-            if (!group.length) return 0;
-            const order = { 2: [0, 1], 3: [1, 0, 2], 4: [1, 3, 0, 2], 5: [2, 0, 4, 1, 3], 6: [2, 5, 1, 4, 0, 3], 7: [3, 1, 5, 0, 4, 2, 6] }[count] || lanes.map((_, index) => index);
-            const lane = LANE * Math.min(size, spec.most / count);
-            group.forEach((row, index) => { row.across = (order[lanes[index]] + 0.5 - count / 2) * lane; });
-            return Math.max(spec.lanes * LANE, count * lane) / 2 + 0.95;
-        });
-        width = frame => {
-            const half = halves[0] + (halves[1] || halves[0]) * frame.looped - halves[0] * frame.looped;
-            return half - frame.narrow * Math.max(0, half - 3.2);
-        };
-        const marks = [];
-        for (let mark = Math.ceil(rows.at(-1).rating / 500) * 500; mark < lead - spread * 0.02; mark += 500) marks.push({ along: finishAt - 0.4 - (lead - mark) / spread * scale, text: mark.toLocaleString('en-US') });
-        const key = JSON.stringify([spec.view, gap, halves, marks.map(mark => [Math.round(mark.along * 5), mark.text])]);
-        if (key !== layout) {
-            if (track) { scene.remove(track); drop(track); }
-            ({ track, signs } = buildTrack(route, width, finishAt, marks, spec.tilt * Math.PI / 180));
-            scene.add(track);
-            layout = key;
-        }
-    }
-
-    // Fits the canvas to the track. The finish gate sits just under the text, whatever the text's height.
-    let unit = 1;
-    function fit() {
-        const across = stage.clientWidth, text = parseFloat(getComputedStyle(stage).getPropertyValue('--text-height')) || 0;
-        const tilt = spec.tilt * Math.PI / 180;
-        unit = Math.min(14.5, across / spec.view);
-        // How high a point appears on the screen, in units above the middle of the world.
-        const rise = ({ y, z }) => (y * Math.cos(tilt) - z * Math.sin(tilt)) * spec.distance / (spec.distance - y * Math.sin(tilt) - z * Math.cos(tilt));
-        const both = (along, high, out) => [-1, 1].map(side => { const frame = route.at(along); return rise(spot(frame, side * (width(frame) + out), high)); });
-        const middle = Math.round(text + 14 + Math.max(...both(finishAt, 6.4, 0)) * unit);
-        const height = Math.round(middle - Math.min(...both(spec.leadIn, -0.45, 0.45)) * unit + 10);
-        stage.style.height = `${height}px`;
-        renderer.setPixelRatio(Math.min(2, devicePixelRatio));
-        renderer.setSize(across, height, false);
-        camera.aspect = across / height;
-        camera.fov = Math.atan(height / unit / 2 / spec.distance) * 360 / Math.PI;
-        // Slide the picture so the middle of the world lands where we want it, without bending the perspective.
-        camera.setViewOffset(across, height, 0, height / 2 - middle, across, height);
-        const reach = spec === ROUTES.wide ? 75 : 34;
-        Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach * 0.7, bottom: -reach * 0.7, near: 1, far: 220 });
-        sun.shadow.camera.updateProjectionMatrix();
-        renderer.shadowMap.needsUpdate = true;
-    }
+    /* ---------- The track and the camera ---------- */
 
     function aim() {
-        const tilt = spec.tilt * Math.PI / 180 + look.tilt, yaw = look.yaw;
-        camera.position.set(Math.sin(yaw) * Math.cos(tilt), Math.sin(tilt), Math.cos(yaw) * Math.cos(tilt)).multiplyScalar(spec.distance);
-        camera.lookAt(0, 0, 0);
+        const yaw = radians(view.yaw) + look.yaw, tilt = radians(view.tilt) + look.tilt, center = new THREE.Vector3(...view.center);
+        camera.position.set(Math.sin(yaw) * Math.cos(tilt), Math.sin(tilt), Math.cos(yaw) * Math.cos(tilt)).multiplyScalar(view.distance).add(center);
+        camera.lookAt(center);
         camera.updateMatrixWorld();
     }
 
-    const matrix = new THREE.Matrix4(), left = new THREE.Vector3();
-    function park(entry, along, across, scale) {
-        const frame = route.at(along), squeeze = 1 - frame.narrow * 0.45;
-        entry.car.position.copy(frame.point).addScaledVector(frame.right, across * squeeze).addScaledVector(frame.up, 0.03);
-        entry.car.quaternion.setFromRotationMatrix(matrix.makeBasis(left.copy(frame.right).negate(), frame.up, frame.forward));
-        const ahead = route.at(along + 1.4).forward;
-        entry.car.userData.roll(along, Math.max(-0.5, Math.min(0.5, -ahead.dot(frame.right) * 1.8)));
-        entry.car.scale.setScalar(scale);
-        entry.along = along; entry.across = across; entry.scale = scale;
+    function fitStage() {
+        const width = stage.clientWidth, height = stage.clientHeight;
+        const unit = Math.min(width / view.across, height / view.down);     // pixels for one of the game's units
+        renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+        renderer.setSize(width, height, false);
+        camera.aspect = width / height;
+        camera.fov = Math.atan(height / unit / 2 / view.distance) * 360 / Math.PI;
+        camera.updateProjectionMatrix();
+        return Math.max(1, Math.round(unit * view.cars));
     }
 
-    const at = new THREE.Vector3();
-    const onScreen = point => { point.project(camera); return { x: (point.x + 1) / 2 * stage.clientWidth, y: (1 - point.y) / 2 * stage.clientHeight }; };
-    function moveLinks() {
-        for (const row of rows) {
-            const entry = cars.get(row.key);
-            Object.assign(entry, onScreen(at.set(0, 0.7, 0).applyMatrix4(entry.car.matrixWorld)));
-            entry.link.style.transform = `translate(${entry.x.toFixed(1)}px, ${entry.y.toFixed(1)}px)`;
-            if (entry.sign) drawPole(entry);
+    function openView(name) {
+        const first = !views[name];
+        if (first) {
+            const track = VIEWS[name].lay();
+            views[name] = { ...VIEWS[name], track, model: buildTrack(track.pieces, models) };
+            scene.add(views[name].model);
         }
+        view = views[name];
+        for (const other of Object.values(views)) other.model.visible = other === view;
+        sun.target.position.set(...view.center);
+        sun.position.copy(sun.target.position).add(SUN);
+        Object.assign(sun.shadow.camera, { left: -view.reach, right: view.reach, top: view.reach, bottom: -view.reach, near: 1, far: 500 });
+        sun.shadow.camera.updateProjectionMatrix();
+        if (first) view.clear = findClearRoad();
     }
 
-    // The part of the screen a sign covers.
-    const boxOf = plate => {
-        const [a, b] = [-0.5, 0.5].map(side => onScreen(plate.localToWorld(at.set(side * PLATE[0], -side * PLATE[1], 0))));
-        return { left: a.x, right: b.x, top: a.y, bottom: b.y };
-    };
-    // A pole is two borders with a gap between them. A sign in its way sits in the gap, so its number stays readable.
-    function drawPole({ link, y, up, lift, sign }) {
-        const top = up ? y - lift : y, box = sign && boxOf(sign);
-        const above = box ? Math.max(0, box.top - top) : lift, under = box ? Math.max(0, top + lift - box.bottom) : 0;
-        link.firstChild.style.borderWidth = `${above.toFixed(1)}px 0 ${under.toFixed(1)}px`;
+    const ray = new THREE.Raycaster(), toward = new THREE.Vector3();
+    function canSee(point) {
+        toward.subVectors(point, camera.position);
+        ray.far = toward.length() - 0.2;
+        ray.set(camera.position, toward.normalize());
+        return !ray.intersectObjects(view.standing, false).length;
     }
 
-    // Split overlapping tap targets halfway between the cars. Otherwise the last link
-    // in the list can cover a neighbor's cockpit, especially on a small screen.
-    function fitTargets(spots) {
-        for (const car of spots) {
-            const inset = [0, 0, 0, 0];
-            for (const other of spots) {
-                const dx = other.x - car.x, dy = other.y - car.y;
-                if (other === car || Math.abs(dx) >= 46 || Math.abs(dy) >= 30) continue;
-                const across = Math.abs(dx) / 46 > Math.abs(dy) / 30;
-                const side = across ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
-                const cut = across ? 23 - Math.abs(dx) / 2 : 15 - Math.abs(dy) / 2;
-                inset[side] = Math.max(inset[side], cut);
-            }
-            car.link.style.setProperty('--hit-area', 'inset(' + inset.map(value => value.toFixed(2) + 'px').join(' ') + ')');
+    // Which points along the track the camera can see, so that no car parks behind the loop or upside down inside it.
+    function findClearRoad() {
+        Object.assign(look, { yaw: 0, tilt: 0 });
+        aim();
+        scene.updateMatrixWorld();
+        // Flat road and thin arches can't hide a car.
+        view.standing = view.model.children.filter(({ name }) => !['Straight', 'TurnShort', 'Checkpoint', 'Finish'].includes(name));
+        const { line } = view.track, across = new THREE.Vector3();
+        const seen = line.filter((_, i) => i % 3 === 0).map(({ at, forward, up }) => {
+            across.crossVectors(forward, up).multiplyScalar(CAR_WIDTH / 2);
+            const middle = at.clone().addScaledVector(up, ROOF / 2);
+            return canSee(middle.clone().add(across)) && canSee(middle.sub(across));
+        });
+        return line.map((_, i) => [-2, -1, 0, 1, 2].every(near => seen[Math.round(i / 3) + near] ?? true));
+    }
+
+    const spare = new THREE.Vector3();
+    function project(point) {
+        spare.copy(point).project(camera);
+        return { x: (spare.x + 1) / 2 * stage.clientWidth, y: (1 - spare.y) / 2 * stage.clientHeight };
+    }
+
+    /* ---------- Cars ---------- */
+
+    // The road that's in view, and how much space on screen there is up to each point of it. Going by that and not by length of
+    // road keeps cars far from the camera from bunching up. Names are wide and low, so height counts for more.
+    function roadInView() {
+        const width = stage.clientWidth, height = stage.clientHeight, lead = view.track.finish + CAR_LENGTH;
+        const spots = [];
+        let room = 0, last = null;
+        view.track.line.forEach((point, i) => {
+            const { x, y } = project(point.at);
+            const open = view.clear[i] && point.up.y > STEEPEST && point.distance <= lead && x > 24 && x < width - 24 && y > 40 && y < height - 12;
+            if (open && last) room += Math.hypot(x - last.x, 1.5 * (y - last.y));
+            if (open) spots.push({ point, room, distance: point.distance });
+            last = open ? { x, y } : null;
+        });
+        return spots;
+    }
+
+    // Give each plate a stretch of road of its own. If it would hang over a jump, move it to the nearest
+    // visible kerb and space the cars on either side of it. A small screen can end with a plate after the last car.
+    function park(road, order, even, plateSpace) {
+        const room = road.at(-1).room, lead = order[0].rating, spread = Math.max(1, lead - order.at(-1).rating);
+        const last = order.length - 1, gap = Math.min(50, room / Math.max(1, last) / 2);
+        let length = 0;
+        const centers = order.map(({ car }) => {
+            const size = car === undefined ? plateSpace : 1;
+            length += size;
+            return length - size / 2 - 0.5;      // measured from the center of the leader
+        });
+        const shares = order.map(({ rating }, i) => even * centers[i] / (centers[last] || 1) + (1 - even) * (lead - rating) / spread);
+        const stops = [{ share: 0, room }];
+        order.forEach(({ car }, i) => {
+            if (car !== undefined) return;
+            const wanted = room * (1 - shares[i]), front = stops.at(-1).room - gap, back = (last - i) * gap;
+            const nearest = (a, b) => Math.abs(a.room - wanted) - Math.abs(b.room - wanted);
+            const choices = road.filter(spot => spot.room <= front && spot.room >= back).sort(nearest);
+            const stop = choices.find(spot => platesAt(spot).length) ?? choices[0] ?? road[0];
+            stops.push({ share: shares[i], room: stop.room });
+        });
+        if (order[last].car !== undefined) stops.push({ share: 1, room: 0 });
+        return shares.map(share => between(stops, 'share', 'room', share));
+    }
+
+    const side = new THREE.Vector3(), facing = new THREE.Matrix4();
+    function pose({ car }, distance) {
+        const { at, forward, up, turn } = view.track.spotAt(distance);
+        side.crossVectors(up, forward).normalize();
+        car.quaternion.setFromRotationMatrix(facing.makeBasis(side, up, forward));
+        car.position.copy(at).addScaledVector(up, CAR_GROUND_OFFSET);
+        car.userData.roll(distance, turn);
+    }
+
+    // What the page needs to know about a parked car: the middle of its roof, and the box around it on screen.
+    function outline(distance) {
+        const { at, forward, up } = view.track.spotAt(distance), box = [Infinity, Infinity, -Infinity, -Infinity], corner = new THREE.Vector3();
+        side.crossVectors(up, forward).normalize();
+        for (const x of [-0.5, 0.5]) for (const y of [0, ROOF]) for (const z of [-0.5, 0.5]) {
+            const on = project(corner.copy(at).addScaledVector(side, x * CAR_WIDTH).addScaledVector(up, y).addScaledVector(forward, z * CAR_LENGTH));
+            box[0] = Math.min(box[0], on.x);
+            box[1] = Math.min(box[1], on.y);
+            box[2] = Math.max(box[2], on.x);
+            box[3] = Math.max(box[3], on.y);
         }
+        return { roof: at.clone().addScaledVector(up, ROOF), box };
     }
 
-    // Tags stand on thin poles above or below their car. The best rank picks first, but tries to leave its neighbors room.
-    // Whoever is left without a spot shows their name on hover or focus.
-    function placeTags() {
-        const frame = stage.getBoundingClientRect(), across = stage.clientWidth, height = stage.clientHeight;
-        const hit = (a, b, room = 0) => a.left < b.right + room && a.right > b.left - room && a.top < b.bottom + room && a.bottom > b.top - room;
-        const text = keepClear().map(box => ({ left: box.left - frame.left, right: box.right - frame.left, top: box.top - frame.top, bottom: box.bottom - frame.top }));
-        const plates = signs.map(boxOf);
-        const spots = rows.map(row => cars.get(row.key)), sizes = spots.map(({ tag }) => [tag.offsetWidth, tag.offsetHeight]);
-        fitTargets(spots);
-        const bodies = spots.map(({ x, y }) => ({ left: x - 21, right: x + 21, top: y - 13, bottom: y + 13 })), taken = [];
-        spots.forEach((entry, index) => {
-            const { link, tag, x, y } = entry, [wide, tall] = sizes[index], waiting = spots.slice(index + 1);
-            let best = null;
-            for (const lift of [18, 34, 50, 66, 82, 98, 114]) for (const up of [true, false]) for (const lean of [0, 0.25, 0.5, 0.75, 1]) {
-                const box = { left: x - 7 - lean * (wide - 14), top: up ? y - lift - tall : y + lift };
-                box.right = box.left + wide; box.bottom = box.top + tall;
-                const pole = { left: x - 1, right: x + 1, top: up ? box.bottom : y, bottom: up ? y : box.top };
-                if (box.left < 6 || box.right > across - 6 || box.top < 4 || box.bottom > height - 2) continue;
-                if (text.some(other => hit(box, other, 5) || hit(pole, other)) || plates.some(other => hit(box, other, 5)) || bodies.some(other => hit(box, other, 1))) continue;
-                if (taken.some(other => hit(box, other.box, 4) || hit(box, other.pole, 3) || hit(pole, other.box, 3))) continue;
-                const crossed = signs.filter((_, sign) => hit(pole, plates[sign]));
-                if (crossed.length > 1) continue;
-                // Short poles are best. Standing in a neighbor's way or going behind a sign costs extra.
-                const walled = waiting.filter(other => other.x > box.left - 4 && other.x < box.right + 4 && (up ? other.y - box.bottom : box.top - other.y) > 0 && Math.abs(other.y - y) < 60).length;
-                const cost = lift + (up ? 0 : 6) + lean * 4 + walled * 22 + (crossed.length ? 70 : 0);
-                if (!best || cost < best.cost) best = { box, pole, up, lift, cost, sign: crossed[0] };
+    function updateCars(rows) {
+        const keep = new Set(rows.map(row => row.key));
+        for (const [key, entry] of cars) {
+            if (keep.has(key)) continue;
+            scene.remove(entry.car);
+            entry.car.userData.dispose();
+            entry.item.remove();
+            cars.delete(key);
+        }
+        return rows.map((row, index) => {
+            let entry = cars.get(row.key);
+            if (!entry) {
+                const item = document.createElement('li');
+                item.innerHTML = '<a class="car"><span class="car-pole"></span><span class="car-tag"></span></a>';
+                const link = item.firstChild, [pole, tag] = link.children;
+                cars.set(row.key, entry = { item, link, pole, tag });
             }
-            const pick = best || { up: true, lift: 18, box: { left: Math.max(6, Math.min(across - 6 - wide, x - wide / 2)) } };
-            if (best) taken.push(best);
-            link.classList.toggle('quiet', !best);
-            tag.style.transform = `translate(${(pick.box.left - x).toFixed(1)}px, ${pick.up ? -pick.lift - tall : pick.lift}px)`;
-            link.style.setProperty('--pole', `${pick.lift}px`);
-            link.classList.toggle('below', !pick.up);
-            Object.assign(entry, { up: pick.up, lift: pick.lift, sign: pick.sign });
-            drawPole(entry);
+            const paint = JSON.stringify(row.paint);
+            if (entry.paint !== paint) {
+                if (entry.car) {
+                    scene.remove(entry.car);
+                    entry.car.userData.dispose();
+                }
+                entry.car = makeCar(row.paint);
+                entry.paint = paint;
+                scene.add(entry.car);
+            }
+            entry.link.href = row.href;
+            entry.link.dataset.rank = String(row.player);
+            entry.link.dataset.modeRank = String(row.rank);
+            entry.link.setAttribute('aria-label', row.spoken);
+            entry.link.classList.toggle('first', !index);
+            entry.tag.innerHTML = row.tag;
+            if (list.children[index] !== entry.item) list.insertBefore(entry.item, list.children[index] || null);
+            return entry;
         });
     }
 
-    let drive = null;
+    /* ---------- Names and ratings ---------- */
+
+    // Where a plate can go at a point along the track: on a kerb or just outside it, on screen, with no other road passing in front.
+    const beside = ({ at, forward, up }, across) => at.clone().addScaledVector(side.crossVectors(up, forward).normalize(), across).addScaledVector(up, KERB_TOP);
+    const plate = at => {
+        const { x, y } = project(at);
+        return { at, box: [x - 23, y - 9, x + 23, y + 9] };
+    };
+    function platesAt(spot) {
+        const { point } = spot;
+        if (point.air) return [];
+        point.kerbs ??= [KERB, -KERB].flatMap(kerb => {
+            const places = [1, 1.5, 2].map(times => beside(point, kerb * times)), seen = places.map(canSee);
+            return places.slice(0, 2).flatMap((at, i) => seen[i] && seen[i + 1] ? [{ at, cost: 6 * i }] : []);
+        });
+        const margin = wideScreen.matches ? 12 : 5;
+        return spot.plates ??= point.kerbs.map(({ at, cost }) => ({ ...plate(at), cost }))
+            .filter(({ box }) => box[0] > margin && box[1] > margin && box[2] < stage.clientWidth - margin && box[3] < stage.clientHeight - margin);
+    }
+
+    // Neighbouring plates split the gap between them so they can't trade places on the same bend.
+    function plateSpots(road, rooms, i, avoid) {
+        const target = rooms[i], front = (target + rooms[i - 1]) / 2, back = (target + (rooms[i + 1] ?? 0)) / 2;
+        const spots = [];
+        for (const spot of road) {
+            if (spot.room < back || spot.room > front) continue;
+            const y = project(spot.point.at).y;
+            for (const place of platesAt(spot)) {
+                let cost = place.cost + Math.min(40, 0.4 * Math.abs(spot.room - target));
+                if (place.box[1] + 9 < y) cost += 10;
+                for (const thing of avoid) if (overlap(place.box, thing, 2)) cost += 200;
+                spots.push({ ...place, cost });
+            }
+        }
+        // A very narrow gap can fall entirely over the jump. Use the closest visible kerb in that case.
+        if (spots.length) return spots;
+        const nearest = road.slice().sort((a, b) => Math.abs(a.room - target) - Math.abs(b.room - target))
+            .find(spot => platesAt(spot).length);
+        return nearest ? platesAt(nearest) : [{ ...plate(road[0].point.at), cost: 200 }];
+    }
+
+    // Works out where the cars, names and plates go, and only then moves anything.
+    function layOut(rows, marks) {
+        const corner = stage.getBoundingClientRect(), width = stage.clientWidth, road = roadInView();
+        const text = keepClear().map(box => [box.left - corner.left, box.top - corner.top, box.right - corner.left, box.bottom - corner.top]);
+        const sizes = parked.map(({ tag }) => ({ width: tag.offsetWidth, height: tag.offsetHeight }));
+        const order = [
+            ...rows.map((row, car) => ({ car, rating: Math.round(row.rating) })),
+            ...marks.map(rating => ({ rating })),
+        ].sort((a, b) => b.rating - a.rating);
+        let best = null;
+        for (const [even, plateSpace] of SPACING) {
+            const rooms = park(road, order, even, plateSpace), homes = [];
+            order.forEach(({ car }, i) => {
+                if (car !== undefined) homes[car] = between(road, 'room', 'distance', rooms[i]);
+            });
+            const cars = homes.map(outline), boxes = cars.map(({ box }) => box);
+            const labels = order.map(({ rating, car }, i) => {
+                if (car === undefined) return { value: rating, spots: plateSpots(road, rooms, i, [...boxes, ...text]) };
+                const { roof, box } = cars[car];
+                return { car, at: roof, spots: nameSpots({ ...project(roof), ...sizes[car], car: box }, boxes, text, width) };
+            });
+            const { spots, stuck } = arrange(labels);
+            if (!best || stuck < best.stuck) best = { homes, labels, spots, stuck };
+            if (!stuck) break;
+        }
+
+        parked.forEach((entry, i) => { entry.home = best.homes[i]; });
+        plates.replaceChildren();
+        pinned = best.labels.map((label, i) => {
+            const spot = best.spots[i];
+            if (label.value !== undefined) {
+                const element = document.createElement('span');
+                element.className = 'road-mark';
+                element.textContent = label.value.toLocaleString('en-US');
+                plates.append(element);
+                return { element, at: spot.at };
+            }
+            const { link, tag, pole } = parked[label.car], [left, top, , bottom] = spot.box, { x, y } = project(label.at);
+            tag.style.transform = `translate(${(left - x).toFixed(1)}px, ${(top - y).toFixed(1)}px)`;
+            pole.style.top = `${(bottom - y).toFixed(1)}px`;
+            pole.style.height = `${Math.max(0, y - bottom).toFixed(1)}px`;
+            return { element: link, at: label.at };
+        });
+        pinLabels();
+    }
+
+    // Keeps every name over its car and every plate on its kerb while the view leans.
+    function pinLabels() {
+        for (const { element, at } of pinned) {
+            const { x, y } = project(at);
+            element.style.left = `${x.toFixed(1)}px`;
+            element.style.top = `${y.toFixed(1)}px`;
+        }
+    }
+
+    /* ---------- Drawing ---------- */
+
     function draw(now) {
         frameWanted = 0;
         let busy = false;
         if (drive) {
-            let moving = false;
-            for (const row of rows) {
-                const entry = cars.get(row.key), t = Math.min(1, Math.max(0, (now - drive.start - entry.wait) / entry.time));
-                const eased = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
-                park(entry, entry.from + (row.along - entry.from) * eased, entry.fromAcross + (row.across - entry.fromAcross) * ease(t), entry.fromScale + (size - entry.fromScale) * ease(t));
-                if (t < 1) moving = true;
-            }
+            // A slow frame doesn't skip ahead, so the first one can take its time.
+            drive.time += Math.min(100, now - (drive.last ?? now));
+            drive.last = now;
+            const left = Math.max(0, 1 - drive.time / DRIVE_TIME);
+            for (const entry of parked) pose(entry, entry.home - RUN_UP * left ** 3);
             renderer.shadowMap.needsUpdate = true;
-            if (moving) busy = true; else { drive = null; stage.classList.remove('driving'); }
+            if (left < 0.2) stage.classList.remove('driving');      // the cars only crawl from here, so the names can go up
+            if (left) busy = true; else drive = null;
         }
-        const settle = (is, want) => { look[is] += (look[want] - look[is]) * 0.12; return Math.abs(look[want] - look[is]) > 0.0004; };
+        const settle = (key, target) => {
+            look[key] += (look[target] - look[key]) * 0.14;
+            return Math.abs(look[target] - look[key]) > 0.0004;
+        };
         if (settle('yaw', 'wantYaw') | settle('tilt', 'wantTilt')) busy = true;
         aim();
-        scene.updateMatrixWorld();
-        moveLinks();
-        if (!drive && (!placed || (!busy && moved))) { placeTags(); placed = true; moved = false; }
+        pinLabels();
         renderer.render(scene, camera);
         if (busy) wake();
     }
-    let placed = false, moved = false;
     const wake = () => { frameWanted ||= requestAnimationFrame(draw); };
 
-    // The view leans a little toward the pointer. Touch screens and reduced motion keep it still.
+    // The view leans a little toward the mouse.
     const follow = event => {
-        if (event.pointerType !== 'mouse' || still.matches) return;
+        if (!view || !wideScreen.matches || event.pointerType !== 'mouse' || still.matches) return;
         const box = stage.getBoundingClientRect();
         if (event.clientY < box.top || event.clientY > box.bottom) return;
-        look.wantYaw = ((event.clientX - box.left) / box.width - 0.5) * -0.055;
-        look.wantTilt = ((event.clientY - box.top) / box.height - 0.5) * 0.025;
-        moved = true;
+        look.wantYaw = ((event.clientX - box.left) / box.width - 0.5) * -0.04;
+        look.wantTilt = ((event.clientY - box.top) / box.height - 0.5) * 0.02;
         wake();
     };
     stage.parentElement.addEventListener('pointermove', follow, { passive: true });
 
     return {
-        show(next, animate) {
-            rows = next.slice(0, stage.clientWidth < 700 ? 10 : 30);
-            if (!rows.length || !stage.clientWidth) return;
-            const firstTime = !cars.size;
-            plan();
-            fit();
-            const keep = new Set(rows.map(row => row.key));
-            for (const [key, entry] of cars) if (!keep.has(key)) { scene.remove(entry.car); entry.car.userData.dispose(); entry.item.remove(); cars.delete(key); }
-            rows.forEach((row, index) => {
-                let entry = cars.get(row.key);
-                const paint = JSON.stringify(row.paint);
-                if (!entry) {
-                    const item = document.createElement('li');
-                    item.innerHTML = '<a class="car"><i class="car-pole"></i><span class="car-tag"></span></a>';
-                    entry = { item, link: item.firstChild, tag: item.querySelector('.car-tag'), along: firstTime ? 34 + (rows.length - index) * 1.2 : 40, across: row.across, scale: size };
-                    cars.set(row.key, entry);
-                }
-                if (entry.paint !== paint) {
-                    if (entry.car) { scene.remove(entry.car); entry.car.userData.dispose(); }
-                    entry.car = makeCar(row.paint);
-                    entry.paint = paint;
-                    scene.add(entry.car);
-                }
-                entry.link.href = row.href;
-                entry.link.dataset.rank = row.player;
-                entry.link.setAttribute('aria-label', row.spoken);
-                entry.tag.innerHTML = row.tag;
-                if (list.children[index] !== entry.item) list.insertBefore(entry.item, list.children[index] || null);
-                Object.assign(entry, { from: entry.along, fromAcross: entry.across, fromScale: entry.scale, wait: animate ? index * 14 : 0, time: animate ? 700 + 9 * Math.abs(row.along - entry.along) : 1 });
-            });
-            placed = false;
-            stage.classList.toggle('driving', animate);
-            drive = animate ? { start: performance.now() } : null;
-            if (!animate) for (const row of rows) park(cars.get(row.key), row.along, row.across, size);
+        show(next, animate, marks) {
+            if (!next.length || !stage.clientWidth) return;
+            openView(wideScreen.matches ? 'wide' : 'tall');
+            const room = fitStage();
+            Object.assign(look, { yaw: 0, tilt: 0 });
+            aim();
+
+            const rows = next.slice(0, room);
+            parked = updateCars(rows);
+            layOut(rows, marks);
+
+            // Cars only drive in when there's something new to see, not on every data refresh.
+            const order = rows.map(row => row.key).join();
+            drive = animate && order !== lineup ? { time: 0 } : null;
+            lineup = order;
+            stage.classList.toggle('driving', Boolean(drive));
+            for (const entry of parked) pose(entry, drive ? entry.home - RUN_UP : entry.home);
             renderer.shadowMap.needsUpdate = true;
             wake();
         },
@@ -471,11 +466,12 @@ export async function createRoad({ stage, list, keepClear, packLanes, still }) {
             cancelAnimationFrame(frameWanted);
             stage.parentElement.removeEventListener('pointermove', follow);
             for (const entry of cars.values()) entry.car.userData.dispose();
+            cars.clear();
             renderer.dispose();
             canvas.remove();
+            plates.remove();
             list.replaceChildren();
             stage.classList.remove('driving');
-            stage.style.height = '';
         },
         lost: new Promise(resolve => canvas.addEventListener('webglcontextlost', () => resolve())),
     };

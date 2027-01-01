@@ -159,7 +159,7 @@ function renderHow() {
     const author = PLAYERS.find(player => player.u === 'SpeedySebas');
     $('#author-car').hidden = !author;
     if (author) picturesReady.then(() => {
-        const canvas = $('#author-car'), sharp = Math.min(2, devicePixelRatio), colors = paint(author.k), key = `${author.k}${canvas.clientWidth}`;
+        const canvas = $('#author-car'), sharp = Math.min(2, devicePixelRatio), colors = carStyle(author.k), key = `${author.k}${canvas.clientWidth}`;
         if (page !== 'how' || canvas.dataset.key === key) return;
         const spin = !canvas.dataset.key && !stillMotion.matches;
         canvas.dataset.key = key;

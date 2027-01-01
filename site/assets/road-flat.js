@@ -9,7 +9,7 @@ export async function createRoad({ stage, list, packLanes, carArt }) {
     stage.classList.add('flat');
     await document.fonts.load('700 15px Overpass');
 
-    function show(everyone, animate) {
+    function show(everyone, animate, marks) {
         const upright = stage.clientWidth < 700;
         const rows = everyone.slice(0, upright ? 10 : 30);
         if (!rows.length || !stage.clientWidth) return;
@@ -18,8 +18,9 @@ export async function createRoad({ stage, list, packLanes, carArt }) {
         const length = upright ? 540 : stage.clientWidth;
         const beyond = upright ? 34 : 64;
         const behind = upright ? 40 : 70;
-        const lead = rows[0].rating;
-        const scale = (length - beyond - behind - CAR) / Math.max(1, lead - rows.at(-1).rating);
+        const lead = Math.max(rows[0].rating, marks[0] ?? -Infinity);
+        const end = Math.min(rows.at(-1).rating, marks.at(-1) ?? Infinity);
+        const scale = (length - beyond - behind - CAR) / Math.max(1, lead - end);
         const distances = rows.map(row => (lead - row.rating) * scale);
         const { count, lanes } = packLanes(distances, CAR, 5);
         const order = LANE_ORDER[count] || lanes.map((_, index) => index);
@@ -43,7 +44,7 @@ export async function createRoad({ stage, list, packLanes, carArt }) {
         let art = rect(0, 0, length, across, 'var(--asphalt)') + rect(0, 0, length, edge, 'var(--edge)') + rect(0, across - edge, length, edge, 'var(--edge)');
         for (const side of [edge + kerb / 2, across - edge - kerb / 2]) art += stripe(side, '#fff') + stripe(side, 'var(--kerb)', 'stroke-dasharray="12 12"');
         const inner = across - 2 * (edge + kerb);
-        for (let mark = Math.ceil(rows.at(-1).rating / 500) * 500; mark < lead - 20; mark += 500) {
+        for (const mark of marks) {
             const along = beyond + (lead - mark) * scale, text = mark.toLocaleString('en-US');
             art += rect(along, edge + kerb, 4, inner, 'var(--checkpoint)');
             const side = along - beyond < 76 ? `x="${length - along - 12}" text-anchor="end"` : `x="${length - along + 8}"`;

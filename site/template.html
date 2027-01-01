@@ -48,7 +48,7 @@
 </header>
 
 <main>
-    <p id="loading-state" class="wrap wait" role="status">Loading the latest rankings…</p>
+    <p id="loading-state" class="wrap wait" role="status">Loading rankings…</p>
     <noscript><p class="wrap wait">The rankings need JavaScript to load.</p></noscript>
 
     <p id="lost" class="wrap lost" role="status" hidden></p>
@@ -66,11 +66,11 @@
         </div>
 
         <div class="road" id="road">
-            <ol class="cars" id="cars" aria-label="The top players, parked at their rating"></ol>
+            <ol class="cars" id="cars" aria-label="The top players, in order along the track"></ol>
         </div>
         <div class="road-foot wrap">
             <p class="road-rest"><svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true"><path d="M0 6l9-6v4h17v4H9v4z" fill="#fff"/></svg> <span id="road-rest"></span></p>
-            <p class="countdown" id="update-countdown" role="timer" aria-live="off">Checking for the next update…</p>
+            <p class="countdown" id="update-countdown" role="timer" aria-live="off">Loading…</p>
         </div>
 
         <div class="wrap">
@@ -146,9 +146,9 @@
             <label class="field pick"><select id="track-type" aria-label="Type of track"></select></label>
             <label class="tick" hidden><input type="checkbox" id="track-tas"> Count TAS runs</label>
         </div>
-        <p id="track-note" class="track-note" hidden>How far each record is ahead of the average of the track's top <span data-n="field"></span>, counted in standard deviations. Plain seconds would always favor long tracks.</p>
+        <p id="track-note" class="track-note" hidden>Standard deviations between the record and the top <span data-n="field"></span> average.</p>
         <ol class="wall" id="wall"></ol>
-        <p id="wall-empty" class="track-note" hidden>No track matches that. Check the spelling, or clear a filter.</p>
+        <p id="wall-empty" class="track-note" hidden>No matching tracks.</p>
     </section>
 
     <!-- Plain words live here so they're easy to edit. how.js fills in each data-n number from the live rankings or the scoring rules. -->
@@ -228,7 +228,7 @@
 </dialog>
 
 <footer class="foot wrap">
-    <p>PolyRanked is fan-made. It isn't affiliated with or endorsed by Kodub, CrazyGames, Poki or itch.io. PolyTrack and its track maps belong to Kodub and the people who built each track. <a href="https://www.crazygames.com/game/polytrack">Play PolyTrack here.</a></p>
+    <p>PolyRanked is fan-made and not affiliated with or endorsed by Kodub, CrazyGames, Poki or itch.io. PolyTrack and its track maps, car model, and road models belong to Kodub and each track's author. <a href="https://www.crazygames.com/game/polytrack">Play PolyTrack.</a></p>
     <p>Rankings from <span id="footer-last-updated">not loaded yet</span></p>
 </footer>
 
