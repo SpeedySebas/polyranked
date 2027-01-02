@@ -1,0 +1,112 @@
+{
+  "generated_at": "2027-01-02T00:03:56Z",
+  "release_at": "2027-01-02T00:05:00Z",
+  "snapshot": "snapshots/0b1006cbc40c76dae6594afad6fff47b4e6432d8e01bcd8baad9639c25354390.json",
+  "source_commit": "85141bd75d050768fead2c23c77627af837179db",
+  "tracks": 87,
+  "entries": 87000,
+  "players": 40412,
+  "index_sha256": "cf56a48c9571714d8f89734d12fbab30631be1a7955e97a1bebafdb4aa7df546",
+  "top_20": [
+    {
+      "rank": 1,
+      "player": "Monstrosity",
+      "gsi": 3912.1
+    },
+    {
+      "rank": 2,
+      "player": "SpeedySebas",
+      "gsi": 3817.3
+    },
+    {
+      "rank": 3,
+      "player": "youngfella",
+      "gsi": 3520.7
+    },
+    {
+      "rank": 4,
+      "player": "cheesebob (81)",
+      "gsi": 3515.8
+    },
+    {
+      "rank": 5,
+      "player": "🇭🇰🦈 Wak3son🦈🇭🇰",
+      "gsi": 3471.1
+    },
+    {
+      "rank": 6,
+      "player": "ıllıllı 𝐊𝐢𝐤𝐢 ıllıllı",
+      "gsi": 3164.1
+    },
+    {
+      "rank": 7,
+      "player": "YT: LanceB_YT",
+      "gsi": 2505.4
+    },
+    {
+      "rank": 8,
+      "player": "hwadz",
+      "gsi": 2488.3
+    },
+    {
+      "rank": 9,
+      "player": "The Kroger",
+      "gsi": 2444.9
+    },
+    {
+      "rank": 10,
+      "player": "DM",
+      "gsi": 2387.7
+    },
+    {
+      "rank": 11,
+      "player": "lammie",
+      "gsi": 2264.7
+    },
+    {
+      "rank": 12,
+      "player": "Schemzboi",
+      "gsi": 2146.5
+    },
+    {
+      "rank": 13,
+      "player": "killerds1",
+      "gsi": 2052.9
+    },
+    {
+      "rank": 14,
+      "player": "M oo 21 5ki 3x!!",
+      "gsi": 2021.0
+    },
+    {
+      "rank": 15,
+      "player": "indavl",
+      "gsi": 2018.7
+    },
+    {
+      "rank": 16,
+      "player": "xtuov",
+      "gsi": 2005.6
+    },
+    {
+      "rank": 17,
+      "player": "NeoRacer",
+      "gsi": 1993.5
+    },
+    {
+      "rank": 18,
+      "player": "OL",
+      "gsi": 1962.4
+    },
+    {
+      "rank": 19,
+      "player": "tiro 😼",
+      "gsi": 1890.8
+    },
+    {
+      "rank": 20,
+      "player": "Vertexpoint",
+      "gsi": 1873.9
+    }
+  ]
+}
